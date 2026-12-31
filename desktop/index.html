@@ -125,27 +125,6 @@
         line-height: 1;
       }
       #timer-text[hidden] { display: none; }
-
-      /* ---- Session length settings (bottom of the screen) ---- */
-      .settings {
-        display: flex;
-        justify-content: center;
-        gap: 20px;
-        padding: 14px;
-        border-top: 1px solid var(--border);
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-      .settings label { display: flex; align-items: center; gap: 8px; }
-      .settings input {
-        width: 60px;
-        font: inherit;
-        color: var(--text);
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: 6px;
-        padding: 4px 6px;
-      }
     </style>
   </head>
   <body>
@@ -168,11 +147,6 @@
       <p id="timer-text" hidden></p>
       <p id="detail-text"></p>
     </main>
-
-    <footer class="settings">
-      <label>Focus <input id="focus-minutes" type="number" min="1" max="240" /> min</label>
-      <label>Reset <input id="reset-minutes" type="number" min="1" max="240" /> min</label>
-    </footer>
 
     <!-- Load the code last, so the elements above already exist when it runs. -->
     <script src="renderer.js"></script>

@@ -1,0 +1,26 @@
+# LIFE OS — Engineering Rules (project specialization)
+
+## Architecture
+- Dependency direction is `ui → store → core`. `app/src/core/` must not import React, browser APIs, the store, or read the real clock.
+- All attendance and session state changes go through `applyWorkCommand` in `core/workEngine.ts`. Never mutate shifts/sessions in components or the store.
+- Never store a status field. Derive presence/work/session status with `core/status.ts`.
+- Timers are timestamp-based (`startedAt`, `accumulatedMs`, `runningSince`). Never decrement a counter.
+- The only interval in the app is `store/clock.ts`. Use `useNow()` for time in components.
+- The Dashboard reads through `core/selectors.ts`; it never keeps its own copies of records.
+- Persisted schema changes must bump `version` in `store/lifeStore.ts` and add a `migrate` step — never silently drop user data.
+
+## Rules and tests
+- Every new or changed transition rule: update `docs/STATUS_STATE_MODEL.md` (table row + rule) **and** add/adjust a unit test referencing the row.
+- Ambiguous behaviour: implement a reasonable working rule only if needed, record it as an Open Question (OQ-n), and ask the owner.
+- Run before reporting: `npm run typecheck && npm run lint && npm test && npm run build`; for UI changes also the browser smoke test (`npm run e2e`, see `app/e2e/smoke.mjs`).
+
+## Honesty in the product
+- Planned features show a `Planned` marker with the phase; no decorative fake controls.
+- Local attendance always shows the "not verified corporate attendance" notice and `source: 'LOCAL'`.
+- No claims about the Justin Sung approach, music services, Calabrio/NICE, or OS capabilities until researched/verified and recorded.
+
+## UI
+- Use tokens in `app/src/styles.css`. Each status colour has one meaning: personal (teal), work (indigo), focus (amber), reset (green), break (blue), lunch (orange), paused (grey).
+- Personal vs work must always be distinguishable (layer colour + label).
+- Reuse `ui/controls.tsx` for any work/session control; do not create parallel buttons with their own logic.
+- Desktop-first (min width 960px); keep the Dashboard uncluttered — add a card only if it serves organizing, focus, progress, or continuity.

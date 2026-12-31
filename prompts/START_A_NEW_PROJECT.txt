@@ -1,0 +1,7 @@
+I have copied my universal AI project template for a new project.
+
+Please read PROJECT_BRIEF.md, CLAUDE.md, README_FIRST.md, and inspect the existing project files.
+
+Run the project initialization workflow. Determine what kind of project this actually is and which specializations/workstreams it needs. It may involve software, research, hardware, data/AI, experiments, or combinations of these, and it may involve technical domains not listed in the template.
+
+Create only the project-specific instructions, documentation, quality standards, and management records that are relevant. Do not make me choose a specialization before you assess the idea. Ask only essential questions; record nonessential unknowns and assumptions. Do not start major implementation yet. Present the assessment and proposed setup for my review.

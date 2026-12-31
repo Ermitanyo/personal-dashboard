@@ -1,0 +1,9 @@
+# Downloaded libraries (re-created by "npm install")
+node_modules/
+# Build output (re-created by "npm run build")
+dist/
+# Test screenshots
+app/e2e/shots/
+# Personal Claude Code settings
+.claude/settings.local.json
+*.log

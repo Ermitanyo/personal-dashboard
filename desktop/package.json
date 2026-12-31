@@ -1,0 +1,13 @@
+{
+  "name": "life-os-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "LIFE OS desktop app (Electron), built step by step",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^45.8.3"
+  }
+}

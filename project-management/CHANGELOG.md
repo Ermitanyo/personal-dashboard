@@ -13,3 +13,4 @@ Record significant project events, completed work, created artifacts, changes in
 | 2027-01-01 | PM | Git repository initialized and pushed to GitHub (private): github.com/Ermitanyo/personal-dashboard. Added root README and .gitignore. | REC-001 | commit 9826d64 |
 | 2027-01-01 | SW | Desktop Step 2: Clock In / Clock Out (`desktop/renderer.js`), three work states, not saved between restarts. | D-02, QA-09, KI-007 | `desktop/` |
 | 2027-01-01 | SW | Desktop Step 2b: saving. `desktop/preload.js` bridge, save/load in `main.js` (`%APPDATA%/life-os-desktop/lifeos-data.json`, safe write via temp file), renderer loads on start and saves on click; Clocked out resets on a new day. | D-02b, QA-10 | `desktop/` |
+| 2027-01-01 | SW | Desktop Step 3: top bar with status pill + menu (Available / Break / Lunch), breaks stored as facts, Clock Out closes open break; clocked-out line now says "shift length" (includes breaks). | D-03, QA-11 | `desktop/` |

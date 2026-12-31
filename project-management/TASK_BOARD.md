@@ -27,7 +27,8 @@
 | D-01 | SW | Step 1: empty Electron window (`desktop/`) | High | — | VERIFIED | QA-08 |
 | D-02 | SW | Step 2: Clock In / Clock Out (Clock In required before sessions, DEC-007) | High | D-01 | VERIFIED | QA-09 |
 | D-02b | SW | Step 2b: save clock-in data so it survives closing the app (preload bridge + JSON file in AppData) | High | D-02 | VERIFIED | QA-10 |
-| D-03 | SW | Step 3: always-visible status selector (auto + manual, DEC-008) | High | D-02 | BACKLOG | |
+| D-03 | SW | Step 3: always-visible status selector, manual part (Available / Break / Lunch) | High | D-02 | VERIFIED | QA-11 |
+| D-03b | SW | Automatic status from the schedule (DEC-008 auto part) | High | schedule feature | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010) | High | D-03 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||
 | T-201 | Owner/SW | Decide organization model (areas/projects/categories/tags) | High | REC-003 | NEEDS APPROVAL | Decision logged |

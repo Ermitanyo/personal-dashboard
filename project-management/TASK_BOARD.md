@@ -32,6 +32,7 @@
 | D-04a | SW | Step 4: Offline / Online; shift stored as a timeline; old save files upgraded | High | D-03 | VERIFIED | QA-12 |
 | D-05 | SW | Step 5: Focus and Reset in the status menu, ticking timer, adjustable durations, catch-up after app closed | High | D-04a | VERIFIED (one item owner-check pending, see QA-13) | QA-13 |
 | D-05r | SW | Step 5 redone (DEC-013): Available starts fixed 50/10 Focus–Reset loop; lengths not editable; menu Online/Available/Break/Lunch | High | D-05 | VERIFIED | QA-14 |
+| D-05c | SW | Offline as a wrap-up status; Clock Out only from Offline (DEC-014) | High | D-05r | VERIFIED | QA-15 |
 | D-05b | SW | Pause / resume a session | Medium | D-05r | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010) — now Step 6 | High | D-05 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||

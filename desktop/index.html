@@ -14,7 +14,8 @@
         --border: #272c36;
         --text: #e7e9ee;
         --muted: #8d94a3;
-        --offline: #6b7280; /* grey   = not clocked in */
+        --offline: #6b7280; /* grey   = Offline: wrapping up before Clock Out */
+        --off-shift: #4b5160; /* dim grey = not clocked in (no status) */
         --online: #b48cff; /* violet = clocked in, getting ready */
         --work: #7f8cff; /* indigo = available */
         --focus: #f0b354; /* amber  = focus session */
@@ -30,6 +31,8 @@
       body[data-status='RESET'] { --status-colour: var(--reset); }
       body[data-status='BREAK'] { --status-colour: var(--break); }
       body[data-status='LUNCH'] { --status-colour: var(--lunch); }
+      body[data-status='OFFLINE'] { --status-colour: var(--offline); }
+      body[data-status='OFF_SHIFT'] { --status-colour: var(--off-shift); }
 
       body {
         margin: 0;

@@ -5,6 +5,8 @@
 // Step 4:  Offline / Online. The shift is stored as a TIMELINE of status pieces.
 // Step 5 (redone, DEC-013): choosing Available starts a fixed Focus -> Reset
 //          loop: Focus 50 min, Reset 10 min, repeat. No editable lengths.
+// Step 5c (DEC-014): Offline is a wrap-up status you pick while clocked in
+//          (closing tabs, tidying the desk). Clock Out only works from Offline.
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -38,6 +40,7 @@ const STATUSES = [
   { value: 'RESET', label: 'Reset', colour: 'reset', hint: 'Reset · 10 min', inMenu: false },
   { value: 'BREAK', label: 'Break', colour: 'break', hint: 'Corporate break', inMenu: true, gapBefore: true },
   { value: 'LUNCH', label: 'Lunch', colour: 'lunch', hint: 'Lunch', inMenu: true },
+  { value: 'OFFLINE', label: 'Offline', colour: 'offline', hint: 'Wrapping up: closing tabs, tidying the desk', inMenu: true, gapBefore: true },
 ];
 const statusInfo = (value) => STATUSES.find((s) => s.value === value);
 const isSession = (status) => status === 'FOCUS' || status === 'RESET';
@@ -111,7 +114,7 @@ function setStatus(choice) {
     switchTo('FOCUS');
   } else {
     if (open && open.status === choice) return; // nothing to change
-    switchTo(choice); // Online / Break / Lunch: stops the cycle
+    switchTo(choice); // Online / Break / Lunch / Offline: stops the cycle
   }
   save();
   render();
@@ -167,19 +170,25 @@ function render() {
     } else {
       detailText.textContent = `${info.hint} · since ${formatTime(piece.startedAt)} · clocked in at ${formatTime(clockedInAt)}`;
     }
+    if (piece.status === 'OFFLINE') detailText.textContent += ' · Clock Out when your desk is clean';
     clockButton.textContent = 'Clock Out';
+    // Rule (DEC-014): wrap up first. Clock Out is only possible from Offline.
+    clockButton.disabled = piece.status !== 'OFFLINE';
+    clockButton.title = clockButton.disabled ? 'Go Offline first to wrap up, then Clock Out' : 'End your shift';
     document.body.dataset.status = piece.status; // colours the page (see index.html)
   } else {
-    // Not clocked in = Offline.
-    statusText.textContent = 'Offline';
+    // Not clocked in: off shift (no status).
+    statusText.textContent = workStatus === 'CLOCKED_OUT' ? 'Clocked out' : 'Not clocked in';
     if (workStatus === 'CLOCKED_OUT') {
       const length = clockedOutAt - clockedInAt;
       detailText.textContent = `Clocked out · ${formatTime(clockedInAt)} – ${formatTime(clockedOutAt)} · shift length ${formatDuration(length)}`;
     } else {
-      detailText.textContent = 'Not clocked in. Clock In to go Online.';
+      detailText.textContent = 'Clock In to start your shift as Online.';
     }
     clockButton.textContent = 'Clock In';
-    document.body.dataset.status = 'OFFLINE';
+    clockButton.disabled = false;
+    clockButton.title = 'Start your shift';
+    document.body.dataset.status = 'OFF_SHIFT';
   }
 
   renderStatusPicker();
@@ -192,7 +201,7 @@ function renderStatusPicker() {
   const current = piece ? piece.status : null;
   statusPill.disabled = !clockedIn;
   statusPill.title = clockedIn ? 'Change your status' : 'Clock In to go Online';
-  let pillLabel = clockedIn ? statusInfo(current).label : 'Offline';
+  let pillLabel = clockedIn ? statusInfo(current).label : 'Off shift';
   if (piece && isSession(current)) pillLabel += ` · ${formatCountdown(plannedEnd(piece) - new Date())}`;
   statusPillText.textContent = pillLabel;
   if (!clockedIn) closeMenu();
@@ -333,8 +342,9 @@ function upgradeOpenAvailable() {
 clockButton.addEventListener('click', () => {
   const now = new Date();
   if (workStatus === 'CLOCKED_IN') {
-    // Clock Out: close whatever is open (including a running session), go Offline.
+    // Clock Out: only from Offline (the button is disabled otherwise).
     const open = currentPiece();
+    if (!open || open.status !== 'OFFLINE') return;
     if (open) open.endedAt = now;
     clockedOutAt = now;
     workStatus = 'CLOCKED_OUT';

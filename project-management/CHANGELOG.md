@@ -17,3 +17,4 @@ Record significant project events, completed work, created artifacts, changes in
 | 2027-01-01 | SW | Desktop Step 4: Offline (not clocked in) / Online (default after Clock In); status stored as a shift timeline; save file version 2 with upgrade of older files. | DEC-011, DEC-012, D-04a, QA-12 | `desktop/` |
 | 2027-01-01 | SW | Desktop Step 5: Focus / Reset in the status menu; countdown; Focus → Reset → Available automatically; adjustable lengths (1–240 min, saved); catch-up after the app was closed. | D-05, QA-13 | `desktop/` |
 | 2027-01-01 | SW | Desktop Step 5 redone per DEC-013: Available starts a fixed Focus 50 / Reset 10 loop; length inputs removed; menu reduced to Online, Available, Break, Lunch; late-detection rule → Online. | DEC-013, D-05r, QA-14 | `desktop/` |
+| 2027-01-01 | SW | Desktop Step 5c: Offline is a wrap-up status in the menu; Clock Out only from Offline; not clocked in shows "Off shift". | DEC-014, D-05c, QA-15 | `desktop/` |

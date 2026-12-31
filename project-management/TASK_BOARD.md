@@ -25,8 +25,8 @@
 | T-112 | Owner | Phase 1 acceptance review | High | T-101–T-111 | NEEDS APPROVAL | QA-06 |
 | **Desktop app (Electron) — built step by step with owner (DEC-006)** |||||||
 | D-01 | SW | Step 1: empty Electron window (`desktop/`) | High | — | VERIFIED | QA-08 |
-| D-02 | SW | Step 2: Clock In / Clock Out (Clock In required before sessions, DEC-007) | High | D-01 | VERIFIED (not saved between app restarts yet) | QA-09 |
-| D-02b | SW | Step 2b: save clock-in data so it survives closing the app | High | D-02 | TODO | |
+| D-02 | SW | Step 2: Clock In / Clock Out (Clock In required before sessions, DEC-007) | High | D-01 | VERIFIED | QA-09 |
+| D-02b | SW | Step 2b: save clock-in data so it survives closing the app (preload bridge + JSON file in AppData) | High | D-02 | VERIFIED | QA-10 |
 | D-03 | SW | Step 3: always-visible status selector (auto + manual, DEC-008) | High | D-02 | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010) | High | D-03 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||

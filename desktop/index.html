@@ -17,6 +17,8 @@
         --offline: #6b7280; /* grey   = not clocked in */
         --online: #b48cff; /* violet = clocked in, getting ready */
         --work: #7f8cff; /* indigo = available */
+        --focus: #f0b354; /* amber  = focus session */
+        --reset: #6fcf8e; /* green  = reset session */
         --break: #5aaee8; /* blue   = corporate break */
         --lunch: #e8916a; /* orange = lunch */
       }
@@ -24,6 +26,8 @@
       body { --status-colour: var(--offline); }
       body[data-status='ONLINE'] { --status-colour: var(--online); }
       body[data-status='AVAILABLE'] { --status-colour: var(--work); }
+      body[data-status='FOCUS'] { --status-colour: var(--focus); }
+      body[data-status='RESET'] { --status-colour: var(--reset); }
       body[data-status='BREAK'] { --status-colour: var(--break); }
       body[data-status='LUNCH'] { --status-colour: var(--lunch); }
 
@@ -99,6 +103,7 @@
       #status-menu button:hover { background: #262b36; }
       #status-menu .dot { flex-shrink: 0; }
       .check { margin-left: auto; color: var(--muted); }
+      #status-menu .divider { height: 1px; background: var(--border); margin: 6px 4px; }
 
       /* ---- Middle of the screen ---- */
       main {
@@ -111,6 +116,36 @@
       }
       #status-text { font-size: 1.8rem; font-weight: 600; color: var(--status-colour); margin: 0; }
       #detail-text { color: var(--muted); margin: 0; }
+      #timer-text {
+        font-size: 5rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums; /* digits all the same width, so the timer doesn't wobble */
+        color: var(--status-colour);
+        margin: 0;
+        line-height: 1;
+      }
+      #timer-text[hidden] { display: none; }
+
+      /* ---- Session length settings (bottom of the screen) ---- */
+      .settings {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 14px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      .settings label { display: flex; align-items: center; gap: 8px; }
+      .settings input {
+        width: 60px;
+        font: inherit;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 6px;
+      }
     </style>
   </head>
   <body>
@@ -130,8 +165,14 @@
 
     <main>
       <p id="status-text"></p>
+      <p id="timer-text" hidden></p>
       <p id="detail-text"></p>
     </main>
+
+    <footer class="settings">
+      <label>Focus <input id="focus-minutes" type="number" min="1" max="240" /> min</label>
+      <label>Reset <input id="reset-minutes" type="number" min="1" max="240" /> min</label>
+    </footer>
 
     <!-- Load the code last, so the elements above already exist when it runs. -->
     <script src="renderer.js"></script>

@@ -30,7 +30,8 @@
 | D-03 | SW | Step 3: always-visible status selector, manual part (Available / Break / Lunch) | High | D-02 | VERIFIED | QA-11 |
 | D-03b | SW | Automatic status from the schedule (DEC-008 auto part) | High | schedule feature | BACKLOG | |
 | D-04a | SW | Step 4: Offline / Online; shift stored as a timeline; old save files upgraded | High | D-03 | VERIFIED | QA-12 |
-| D-05 | SW | Step 5: Focus and Reset in the status menu, ticking timer, adjustable durations | High | D-04a | TODO | |
+| D-05 | SW | Step 5: Focus and Reset in the status menu, ticking timer, adjustable durations, catch-up after app closed | High | D-04a | VERIFIED (one item owner-check pending, see QA-13) | QA-13 |
+| D-05b | SW | Pause / resume a session; optional auto-cycle Reset → Focus | Medium | D-05 | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010) — now Step 6 | High | D-05 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||
 | T-201 | Owner/SW | Decide organization model (areas/projects/categories/tags) | High | REC-003 | NEEDS APPROVAL | Decision logged |

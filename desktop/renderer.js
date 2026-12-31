@@ -3,6 +3,7 @@
 // Step 2b: the state is saved (through preload.js -> main.js) and loaded again.
 // Step 3:  status selector.
 // Step 4:  Offline / Online. The shift is stored as a TIMELINE of status pieces.
+// Step 5:  Focus and Reset sessions with a countdown timer.
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -11,30 +12,40 @@ let workStatus = 'NOT_CLOCKED_IN';
 let clockedInAt = null; // Date, or null
 let clockedOutAt = null; // Date, or null
 
-// NEW (Step 4): the shift's timeline. Each piece is a FACT:
-//   { status: 'ONLINE' | 'AVAILABLE' | 'BREAK' | 'LUNCH', startedAt: Date, endedAt: Date | null }
+// The shift's timeline. Each piece is a FACT:
+//   { status, startedAt: Date, endedAt: Date | null, plannedMs?: number }
 // The piece with endedAt === null is what you are doing right now.
-// Example: Online 09:00–09:20, Available 09:20–10:30, Break 10:30–(now)
+// NEW (Step 5): Focus and Reset pieces also have plannedMs (their planned length).
 let timeline = [];
 
+// NEW (Step 5): your session lengths, in minutes. Starting values only;
+// change them on screen. (Not presented as any particular study method.)
+let settings = { focusMinutes: 45, resetMinutes: 10 };
+
 // ---- 2. The statuses you can pick while clocked in -------------------------
-// NEW (Step 4): one list describes every status: its label and colour name.
-// The colour names match the CSS variables in index.html (--online, --work...).
+// One list describes every status. "colour" matches a CSS variable in index.html.
+// NEW (Step 5): FOCUS and RESET. "gapBefore" draws a divider line in the menu.
 const STATUSES = [
   { value: 'ONLINE', label: 'Online', colour: 'online', hint: 'On shift, getting your tools ready' },
   { value: 'AVAILABLE', label: 'Available', colour: 'work', hint: 'Ready to take work' },
-  { value: 'BREAK', label: 'Break', colour: 'break', hint: 'Corporate break' },
+  { value: 'FOCUS', label: 'Focus', colour: 'focus', hint: 'Concentrated work session' },
+  { value: 'RESET', label: 'Reset', colour: 'reset', hint: 'Short rest before the next Focus' },
+  { value: 'BREAK', label: 'Break', colour: 'break', hint: 'Corporate break', gapBefore: true },
   { value: 'LUNCH', label: 'Lunch', colour: 'lunch', hint: 'Lunch' },
 ];
 const statusInfo = (value) => STATUSES.find((s) => s.value === value);
+const isSession = (status) => status === 'FOCUS' || status === 'RESET'; // NEW
 
 // ---- 3. Find the parts of the page we will change -------------------------
 const statusText = document.getElementById('status-text');
+const timerText = document.getElementById('timer-text'); // NEW
 const detailText = document.getElementById('detail-text');
 const clockButton = document.getElementById('clock-button');
 const statusPill = document.getElementById('status-pill');
 const statusPillText = document.getElementById('status-pill-text');
 const statusMenu = document.getElementById('status-menu');
+const focusInput = document.getElementById('focus-minutes'); // NEW
+const resetInput = document.getElementById('reset-minutes'); // NEW
 
 // ---- 4. Small helpers ------------------------------------------------------
 function formatTime(date) {
@@ -52,31 +63,81 @@ function formatDuration(ms) {
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
+// NEW (Step 5): countdown text, e.g. 44:59. Rounds UP so it never shows 00:00
+// while there is still time left.
+function formatCountdown(ms) {
+  const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 // The piece of the timeline happening right now, or undefined.
 function currentPiece() {
   return timeline.find((p) => p.endedAt === null);
 }
 
+// NEW (Step 5): when a Focus/Reset piece is planned to end.
+function plannedEnd(piece) {
+  return new Date(piece.startedAt.getTime() + piece.plannedMs);
+}
+
+// NEW (Step 5): planned length for a new session, from your settings.
+function plannedMsFor(status) {
+  return (status === 'FOCUS' ? settings.focusMinutes : settings.resetMinutes) * 60000;
+}
+
 // ---- 5. Changing status ------------------------------------------------------
-// The ONLY function that changes the timeline while clocked in.
+// The ONLY function that adds pieces to the timeline while clocked in.
 // Rules:
 //   - Only while clocked in.
 //   - Exactly one open piece at a time (pieces never overlap).
 //   - The new piece starts at the exact moment the old one ends (no gaps).
+// `at` defaults to now; the timer passes the exact planned end instead (Step 5).
+function switchTo(newStatus, at = new Date()) {
+  const open = currentPiece();
+  if (open) open.endedAt = at;
+  const piece = { status: newStatus, startedAt: at, endedAt: null };
+  if (isSession(newStatus)) piece.plannedMs = plannedMsFor(newStatus); // NEW
+  timeline.push(piece);
+}
+
+// What happens when you pick a status from the menu.
 function setStatus(newStatus) {
   if (workStatus !== 'CLOCKED_IN') return; // rule: clock in first
   const open = currentPiece();
   if (open && open.status === newStatus) return; // nothing to change
-
-  const now = new Date();
-  if (open) open.endedAt = now;
-  timeline.push({ status: newStatus, startedAt: now, endedAt: null });
-
+  switchTo(newStatus);
   save();
   render();
 }
 
-// ---- 6. Draw the screen from the state -------------------------------------
+// ---- 6. The timer (NEW in Step 5) ------------------------------------------
+// Runs once a second (and once when the app opens). If a session's time is up:
+//   Focus ends -> Reset starts at the exact moment Focus ended.
+//   Reset ends -> Available.
+// It loops, so if the app was closed for a while it catches up correctly:
+// e.g. Focus 09:00–09:45, Reset 09:45–09:55, Available from 09:55.
+function checkSessionTimers() {
+  if (workStatus !== 'CLOCKED_IN') return;
+  const now = new Date();
+  let changed = false;
+  let open = currentPiece();
+  while (open && isSession(open.status) && plannedEnd(open) <= now) {
+    const end = plannedEnd(open);
+    switchTo(open.status === 'FOCUS' ? 'RESET' : 'AVAILABLE', end);
+    changed = true;
+    open = currentPiece();
+  }
+  if (changed) save();
+}
+
+setInterval(() => {
+  checkSessionTimers();
+  render();
+}, 1000);
+
+// ---- 7. Draw the screen from the state -------------------------------------
 // Rule: clicks change the STATE, then render() redraws everything from it.
 function render() {
   // "Clocked out" means you finished work TODAY. On a new day, start fresh.
@@ -84,15 +145,26 @@ function render() {
     workStatus = 'NOT_CLOCKED_IN';
   }
 
+  timerText.hidden = true; // NEW: only shown during a session
+
   if (workStatus === 'CLOCKED_IN') {
     const piece = currentPiece();
     const info = statusInfo(piece.status);
     statusText.textContent = info.label;
-    detailText.textContent = `${info.hint} · since ${formatTime(piece.startedAt)} · clocked in at ${formatTime(clockedInAt)}`;
+    if (isSession(piece.status)) {
+      // NEW (Step 5): countdown and what comes next.
+      const left = plannedEnd(piece) - new Date();
+      timerText.textContent = formatCountdown(left);
+      timerText.hidden = false;
+      const next = piece.status === 'FOCUS' ? 'then Reset' : 'then Available';
+      detailText.textContent = `Ends at ${formatTime(plannedEnd(piece))} · ${next}`;
+    } else {
+      detailText.textContent = `${info.hint} · since ${formatTime(piece.startedAt)} · clocked in at ${formatTime(clockedInAt)}`;
+    }
     clockButton.textContent = 'Clock Out';
     document.body.dataset.status = piece.status; // colours the page (see index.html)
   } else {
-    // NEW (Step 4): not clocked in = Offline.
+    // Not clocked in = Offline.
     statusText.textContent = 'Offline';
     if (workStatus === 'CLOCKED_OUT') {
       const length = clockedOutAt - clockedInAt;
@@ -110,15 +182,26 @@ function render() {
 // Draw the pill and its menu.
 function renderStatusPicker() {
   const clockedIn = workStatus === 'CLOCKED_IN';
-  const current = clockedIn ? currentPiece().status : null;
+  const piece = clockedIn ? currentPiece() : null;
+  const current = piece ? piece.status : null;
   statusPill.disabled = !clockedIn;
   statusPill.title = clockedIn ? 'Change your status' : 'Clock In to go Online';
-  statusPillText.textContent = clockedIn ? statusInfo(current).label : 'Offline';
+  let pillLabel = clockedIn ? statusInfo(current).label : 'Offline';
+  if (piece && isSession(current)) pillLabel += ` · ${formatCountdown(plannedEnd(piece) - new Date())}`; // NEW
+  statusPillText.textContent = pillLabel;
   if (!clockedIn) closeMenu();
 
-  // Rebuild the menu: each option has its colour dot, and ✓ marks the current one.
+  // Only rebuild the menu when it is closed. The timer redraws every second,
+  // and rebuilding an open menu would swallow your click.
+  if (!statusMenu.hidden) return;
+
   statusMenu.innerHTML = '';
   for (const s of STATUSES) {
+    if (s.gapBefore) {
+      const divider = document.createElement('li');
+      divider.className = 'divider';
+      statusMenu.append(divider);
+    }
     const item = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -145,8 +228,9 @@ function renderStatusPicker() {
   }
 }
 
-// ---- 7. Opening and closing the menu ---------------------------------------
+// ---- 8. Opening and closing the menu ---------------------------------------
 function openMenu() {
+  renderStatusPicker(); // make sure the ✓ is up to date before showing it
   statusMenu.hidden = false;
   statusPill.setAttribute('aria-expanded', 'true');
 }
@@ -164,18 +248,49 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenu();
 });
 
-// ---- 8. Saving and loading -------------------------------------------------
+// ---- 9. Session length inputs (NEW in Step 5) ------------------------------
+// Whole minutes between 1 and 240. Changes apply to the NEXT session;
+// a running session keeps the length it started with.
+function readMinutes(input, fallback) {
+  const n = Math.round(Number(input.value));
+  return Number.isFinite(n) && n >= 1 && n <= 240 ? n : fallback;
+}
+function onSettingsChange() {
+  settings = {
+    focusMinutes: readMinutes(focusInput, settings.focusMinutes),
+    resetMinutes: readMinutes(resetInput, settings.resetMinutes),
+  };
+  focusInput.value = settings.focusMinutes; // show the corrected value if it was out of range
+  resetInput.value = settings.resetMinutes;
+  save();
+}
+focusInput.addEventListener('change', onSettingsChange);
+resetInput.addEventListener('change', onSettingsChange);
+
+// ---- 10. Saving and loading ------------------------------------------------
 // Dates are saved as text (ISO format, in UTC) and turned back into Dates.
 const toText = (date) => (date ? date.toISOString() : null);
 const toDate = (text) => (text ? new Date(text) : null);
 
+function pieceToText(p) {
+  const out = { status: p.status, startedAt: toText(p.startedAt), endedAt: toText(p.endedAt) };
+  if (p.plannedMs) out.plannedMs = p.plannedMs;
+  return out;
+}
+function pieceFromText(p) {
+  const out = { status: p.status, startedAt: toDate(p.startedAt), endedAt: toDate(p.endedAt) };
+  if (p.plannedMs) out.plannedMs = p.plannedMs;
+  return out;
+}
+
 function save() {
   window.lifeos.saveState({
-    version: 2, // NEW (Step 4): lets future versions know which format this file uses
+    version: 2,
     workStatus,
     clockedInAt: toText(clockedInAt),
     clockedOutAt: toText(clockedOutAt),
-    timeline: timeline.map((p) => ({ status: p.status, startedAt: toText(p.startedAt), endedAt: toText(p.endedAt) })),
+    timeline: timeline.map(pieceToText),
+    settings, // NEW (Step 5)
   });
 }
 
@@ -185,16 +300,12 @@ async function load() {
   workStatus = saved.workStatus;
   clockedInAt = toDate(saved.clockedInAt);
   clockedOutAt = toDate(saved.clockedOutAt);
-
-  if (saved.timeline) {
-    timeline = saved.timeline.map((p) => ({ status: p.status, startedAt: toDate(p.startedAt), endedAt: toDate(p.endedAt) }));
-  } else {
-    timeline = upgradeOldFile(saved);
-  }
+  timeline = saved.timeline ? saved.timeline.map(pieceFromText) : upgradeOldFile(saved);
+  if (saved.settings) settings = { ...settings, ...saved.settings }; // NEW
 }
 
-// NEW (Step 4): files saved by Steps 2b–3 have no timeline. Rebuild one from
-// what they do have, so nothing you recorded is lost.
+// Files saved by Steps 2b–3 have no timeline. Rebuild one from what they do
+// have, so nothing you recorded is lost.
 //   Step 2b files: only clock-in/out times  -> one Online piece.
 //   Step 3 files:  a list of breaks          -> Available between the breaks.
 function upgradeOldFile(saved) {
@@ -217,11 +328,11 @@ function upgradeOldFile(saved) {
   return pieces;
 }
 
-// ---- 9. Clock In / Clock Out button ----------------------------------------
+// ---- 11. Clock In / Clock Out button ---------------------------------------
 clockButton.addEventListener('click', () => {
   const now = new Date();
   if (workStatus === 'CLOCKED_IN') {
-    // Clock Out: close whatever is open, go Offline.
+    // Clock Out: close whatever is open (including a running session), go Offline.
     const open = currentPiece();
     if (open) open.endedAt = now;
     clockedOutAt = now;
@@ -237,5 +348,10 @@ clockButton.addEventListener('click', () => {
   render();
 });
 
-// ---- 10. When the app opens: load saved data, then draw the screen ---------
-load().then(render);
+// ---- 12. When the app opens: load, catch up on timers, draw ----------------
+load().then(() => {
+  focusInput.value = settings.focusMinutes;
+  resetInput.value = settings.resetMinutes;
+  checkSessionTimers();
+  render();
+});

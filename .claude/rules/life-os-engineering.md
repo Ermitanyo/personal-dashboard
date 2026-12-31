@@ -21,6 +21,7 @@
 
 ## UI
 - Use tokens in `app/src/styles.css`. Each status colour has one meaning: personal (teal), work (indigo), focus (amber), reset (green), break (blue), lunch (orange), paused (grey).
+- Desktop app (`desktop/`): offline (grey), online (violet), available (indigo), break (blue), lunch (orange); focus/reset to follow the same meanings as above. Status is a shift timeline of pieces; only `setStatus()` changes it.
 - Personal vs work must always be distinguishable (layer colour + label).
 - Reuse `ui/controls.tsx` for any work/session control; do not create parallel buttons with their own logic.
 - Desktop-first (min width 960px); keep the Dashboard uncluttered — add a card only if it serves organizing, focus, progress, or continuity.

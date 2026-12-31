@@ -14,13 +14,15 @@
         --border: #272c36;
         --text: #e7e9ee;
         --muted: #8d94a3;
-        --personal: #4fb8a6; /* teal   = not working */
-        --work: #7f8cff; /* indigo = clocked in, available */
+        --offline: #6b7280; /* grey   = not clocked in */
+        --online: #b48cff; /* violet = clocked in, getting ready */
+        --work: #7f8cff; /* indigo = available */
         --break: #5aaee8; /* blue   = corporate break */
         --lunch: #e8916a; /* orange = lunch */
       }
       /* The current status picks the colour (renderer.js sets data-status). */
-      body { --status-colour: var(--personal); }
+      body { --status-colour: var(--offline); }
+      body[data-status='ONLINE'] { --status-colour: var(--online); }
       body[data-status='AVAILABLE'] { --status-colour: var(--work); }
       body[data-status='BREAK'] { --status-colour: var(--break); }
       body[data-status='LUNCH'] { --status-colour: var(--lunch); }

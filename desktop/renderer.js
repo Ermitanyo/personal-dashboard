@@ -1,7 +1,8 @@
 // renderer.js — the code that runs inside the window (the "renderer").
 // Step 2:  Clock In / Clock Out.
 // Step 2b: the state is saved (through preload.js -> main.js) and loaded again.
-// Step 3:  status selector — Available / Break / Lunch while clocked in.
+// Step 3:  status selector.
+// Step 4:  Offline / Online. The shift is stored as a TIMELINE of status pieces.
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -10,21 +11,32 @@ let workStatus = 'NOT_CLOCKED_IN';
 let clockedInAt = null; // Date, or null
 let clockedOutAt = null; // Date, or null
 
-// NEW (Step 3): breaks taken during the current shift, stored as FACTS:
-//   { kind: 'BREAK' | 'LUNCH', startedAt: Date, endedAt: Date | null }
-// endedAt === null means "this break is happening right now".
-// We never store "status = Break". The status is worked out from these facts.
-let breaks = [];
+// NEW (Step 4): the shift's timeline. Each piece is a FACT:
+//   { status: 'ONLINE' | 'AVAILABLE' | 'BREAK' | 'LUNCH', startedAt: Date, endedAt: Date | null }
+// The piece with endedAt === null is what you are doing right now.
+// Example: Online 09:00–09:20, Available 09:20–10:30, Break 10:30–(now)
+let timeline = [];
 
-// ---- 2. Find the parts of the page we will change -------------------------
+// ---- 2. The statuses you can pick while clocked in -------------------------
+// NEW (Step 4): one list describes every status: its label and colour name.
+// The colour names match the CSS variables in index.html (--online, --work...).
+const STATUSES = [
+  { value: 'ONLINE', label: 'Online', colour: 'online', hint: 'On shift, getting your tools ready' },
+  { value: 'AVAILABLE', label: 'Available', colour: 'work', hint: 'Ready to take work' },
+  { value: 'BREAK', label: 'Break', colour: 'break', hint: 'Corporate break' },
+  { value: 'LUNCH', label: 'Lunch', colour: 'lunch', hint: 'Lunch' },
+];
+const statusInfo = (value) => STATUSES.find((s) => s.value === value);
+
+// ---- 3. Find the parts of the page we will change -------------------------
 const statusText = document.getElementById('status-text');
 const detailText = document.getElementById('detail-text');
 const clockButton = document.getElementById('clock-button');
-const statusPill = document.getElementById('status-pill'); // NEW
-const statusPillText = document.getElementById('status-pill-text'); // NEW
-const statusMenu = document.getElementById('status-menu'); // NEW
+const statusPill = document.getElementById('status-pill');
+const statusPillText = document.getElementById('status-pill-text');
+const statusMenu = document.getElementById('status-menu');
 
-// ---- 3. Small helpers ------------------------------------------------------
+// ---- 4. Small helpers ------------------------------------------------------
 function formatTime(date) {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
@@ -40,51 +52,31 @@ function formatDuration(ms) {
   return hours > 0 ? `${hours}h ${minutes}m` : `${minutes}m`;
 }
 
-// NEW (Step 3): the break happening right now, or undefined.
-function currentBreak() {
-  return breaks.find((b) => b.endedAt === null);
+// The piece of the timeline happening right now, or undefined.
+function currentPiece() {
+  return timeline.find((p) => p.endedAt === null);
 }
 
-// NEW (Step 3): work out the activity from the facts.
-// Only meaningful while clocked in.
-//   'AVAILABLE' | 'BREAK' | 'LUNCH'
-function currentActivity() {
-  const b = currentBreak();
-  return b ? b.kind : 'AVAILABLE';
-}
-
-// NEW (Step 3): the choices in the status menu.
-const ACTIVITIES = [
-  { value: 'AVAILABLE', label: 'Available' },
-  { value: 'BREAK', label: 'Break' },
-  { value: 'LUNCH', label: 'Lunch' },
-];
-const labelOf = (value) => ACTIVITIES.find((a) => a.value === value).label;
-
-// ---- 4. Changing the activity (NEW in Step 3) -------------------------------
-// This is the ONLY function that starts or ends breaks, so the rules live in
-// one place:
+// ---- 5. Changing status ------------------------------------------------------
+// The ONLY function that changes the timeline while clocked in.
+// Rules:
 //   - Only while clocked in.
-//   - At most one break open at a time (never overlapping).
-//   - Switching Break -> Lunch ends the break and starts lunch at the same moment.
-function setActivity(newActivity) {
+//   - Exactly one open piece at a time (pieces never overlap).
+//   - The new piece starts at the exact moment the old one ends (no gaps).
+function setStatus(newStatus) {
   if (workStatus !== 'CLOCKED_IN') return; // rule: clock in first
-  if (newActivity === currentActivity()) return; // nothing to change
+  const open = currentPiece();
+  if (open && open.status === newStatus) return; // nothing to change
 
   const now = new Date();
-  const open = currentBreak();
-  if (open) open.endedAt = now; // end whatever break is running
-
-  if (newActivity === 'BREAK' || newActivity === 'LUNCH') {
-    breaks.push({ kind: newActivity, startedAt: now, endedAt: null });
-  }
-  // newActivity === 'AVAILABLE': ending the break (above) is all we need.
+  if (open) open.endedAt = now;
+  timeline.push({ status: newStatus, startedAt: now, endedAt: null });
 
   save();
   render();
 }
 
-// ---- 5. Draw the screen from the state -------------------------------------
+// ---- 6. Draw the screen from the state -------------------------------------
 // Rule: clicks change the STATE, then render() redraws everything from it.
 function render() {
   // "Clocked out" means you finished work TODAY. On a new day, start fresh.
@@ -92,54 +84,53 @@ function render() {
     workStatus = 'NOT_CLOCKED_IN';
   }
 
-  if (workStatus === 'NOT_CLOCKED_IN') {
-    statusText.textContent = 'Not clocked in';
-    detailText.textContent = 'Clock In to start your work day.';
-    clockButton.textContent = 'Clock In';
-    document.body.dataset.status = 'PERSONAL';
-  } else if (workStatus === 'CLOCKED_IN') {
-    const activity = currentActivity();
-    const b = currentBreak();
-    statusText.textContent = labelOf(activity);
-    detailText.textContent = b
-      ? `Since ${formatTime(b.startedAt)} · clocked in at ${formatTime(clockedInAt)}`
-      : `Clocked in since ${formatTime(clockedInAt)}`;
+  if (workStatus === 'CLOCKED_IN') {
+    const piece = currentPiece();
+    const info = statusInfo(piece.status);
+    statusText.textContent = info.label;
+    detailText.textContent = `${info.hint} · since ${formatTime(piece.startedAt)} · clocked in at ${formatTime(clockedInAt)}`;
     clockButton.textContent = 'Clock Out';
-    document.body.dataset.status = activity; // colours the page (see index.html)
-  } else if (workStatus === 'CLOCKED_OUT') {
-    statusText.textContent = 'Clocked out';
-    const worked = clockedOutAt - clockedInAt;
-    detailText.textContent = `${formatTime(clockedInAt)} – ${formatTime(clockedOutAt)} · shift length ${formatDuration(worked)}`;
+    document.body.dataset.status = piece.status; // colours the page (see index.html)
+  } else {
+    // NEW (Step 4): not clocked in = Offline.
+    statusText.textContent = 'Offline';
+    if (workStatus === 'CLOCKED_OUT') {
+      const length = clockedOutAt - clockedInAt;
+      detailText.textContent = `Clocked out · ${formatTime(clockedInAt)} – ${formatTime(clockedOutAt)} · shift length ${formatDuration(length)}`;
+    } else {
+      detailText.textContent = 'Not clocked in. Clock In to go Online.';
+    }
     clockButton.textContent = 'Clock In';
-    document.body.dataset.status = 'PERSONAL';
+    document.body.dataset.status = 'OFFLINE';
   }
 
-  renderStatusPicker(); // NEW
+  renderStatusPicker();
 }
 
-// NEW (Step 3): draw the pill and its menu.
+// Draw the pill and its menu.
 function renderStatusPicker() {
   const clockedIn = workStatus === 'CLOCKED_IN';
+  const current = clockedIn ? currentPiece().status : null;
   statusPill.disabled = !clockedIn;
-  statusPill.title = clockedIn ? 'Change your status' : 'Clock In first';
-  statusPillText.textContent = clockedIn ? labelOf(currentActivity()) : 'Not clocked in';
+  statusPill.title = clockedIn ? 'Change your status' : 'Clock In to go Online';
+  statusPillText.textContent = clockedIn ? statusInfo(current).label : 'Offline';
   if (!clockedIn) closeMenu();
 
-  // Rebuild the menu's options. Each option shows its own colour dot,
-  // and a ✓ next to the current status.
+  // Rebuild the menu: each option has its colour dot, and ✓ marks the current one.
   statusMenu.innerHTML = '';
-  for (const a of ACTIVITIES) {
+  for (const s of STATUSES) {
     const item = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.dataset.activity = a.value;
+    btn.dataset.status = s.value;
+    btn.title = s.hint;
     const dot = document.createElement('span');
     dot.className = 'dot';
-    dot.style.background = `var(--${a.value === 'AVAILABLE' ? 'work' : a.value.toLowerCase()})`;
+    dot.style.background = `var(--${s.colour})`;
     const text = document.createElement('span');
-    text.textContent = a.label;
+    text.textContent = s.label;
     btn.append(dot, text);
-    if (clockedIn && a.value === currentActivity()) {
+    if (s.value === current) {
       const check = document.createElement('span');
       check.className = 'check';
       check.textContent = '✓';
@@ -147,14 +138,14 @@ function renderStatusPicker() {
     }
     btn.addEventListener('click', () => {
       closeMenu();
-      setActivity(a.value);
+      setStatus(s.value);
     });
     item.append(btn);
     statusMenu.append(item);
   }
 }
 
-// ---- 6. Opening and closing the menu (NEW in Step 3) ------------------------
+// ---- 7. Opening and closing the menu ---------------------------------------
 function openMenu() {
   statusMenu.hidden = false;
   statusPill.setAttribute('aria-expanded', 'true');
@@ -173,49 +164,78 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMenu();
 });
 
-// ---- 7. Saving and loading -------------------------------------------------
-// Dates are saved as text (ISO format, in UTC) and turned back into Dates
-// when loading.
+// ---- 8. Saving and loading -------------------------------------------------
+// Dates are saved as text (ISO format, in UTC) and turned back into Dates.
 const toText = (date) => (date ? date.toISOString() : null);
 const toDate = (text) => (text ? new Date(text) : null);
 
 function save() {
   window.lifeos.saveState({
+    version: 2, // NEW (Step 4): lets future versions know which format this file uses
     workStatus,
     clockedInAt: toText(clockedInAt),
     clockedOutAt: toText(clockedOutAt),
-    breaks: breaks.map((b) => ({ kind: b.kind, startedAt: toText(b.startedAt), endedAt: toText(b.endedAt) })), // NEW
+    timeline: timeline.map((p) => ({ status: p.status, startedAt: toText(p.startedAt), endedAt: toText(p.endedAt) })),
   });
 }
 
 async function load() {
   const saved = await window.lifeos.loadState(); // null on the very first run
-  if (saved) {
-    workStatus = saved.workStatus;
-    clockedInAt = toDate(saved.clockedInAt);
-    clockedOutAt = toDate(saved.clockedOutAt);
-    // NEW: files saved before Step 3 have no "breaks", so default to [].
-    breaks = (saved.breaks ?? []).map((b) => ({ kind: b.kind, startedAt: toDate(b.startedAt), endedAt: toDate(b.endedAt) }));
+  if (!saved) return;
+  workStatus = saved.workStatus;
+  clockedInAt = toDate(saved.clockedInAt);
+  clockedOutAt = toDate(saved.clockedOutAt);
+
+  if (saved.timeline) {
+    timeline = saved.timeline.map((p) => ({ status: p.status, startedAt: toDate(p.startedAt), endedAt: toDate(p.endedAt) }));
+  } else {
+    timeline = upgradeOldFile(saved);
   }
 }
 
-// ---- 8. Clock In / Clock Out button ----------------------------------------
+// NEW (Step 4): files saved by Steps 2b–3 have no timeline. Rebuild one from
+// what they do have, so nothing you recorded is lost.
+//   Step 2b files: only clock-in/out times  -> one Online piece.
+//   Step 3 files:  a list of breaks          -> Available between the breaks.
+function upgradeOldFile(saved) {
+  if (!clockedInAt) return [];
+  const end = clockedOutAt; // null while still clocked in
+  const breaks = (saved.breaks ?? [])
+    .map((b) => ({ status: b.kind, startedAt: toDate(b.startedAt), endedAt: toDate(b.endedAt) }))
+    .sort((a, b) => a.startedAt - b.startedAt);
+  if (breaks.length === 0) return [{ status: 'ONLINE', startedAt: clockedInAt, endedAt: end }];
+
+  const pieces = [];
+  let cursor = clockedInAt;
+  for (const b of breaks) {
+    if (b.startedAt > cursor) pieces.push({ status: 'AVAILABLE', startedAt: cursor, endedAt: b.startedAt });
+    pieces.push(b);
+    cursor = b.endedAt;
+    if (cursor === null) break; // break still open
+  }
+  if (cursor !== null && (end === null || cursor < end)) pieces.push({ status: 'AVAILABLE', startedAt: cursor, endedAt: end });
+  return pieces;
+}
+
+// ---- 9. Clock In / Clock Out button ----------------------------------------
 clockButton.addEventListener('click', () => {
+  const now = new Date();
   if (workStatus === 'CLOCKED_IN') {
-    clockedOutAt = new Date();
-    const open = currentBreak();
-    if (open) open.endedAt = clockedOutAt; // NEW: never leave a break open after Clock Out
+    // Clock Out: close whatever is open, go Offline.
+    const open = currentPiece();
+    if (open) open.endedAt = now;
+    clockedOutAt = now;
     workStatus = 'CLOCKED_OUT';
   } else {
-    // A new shift starts: fresh clock-in time and an empty break list.
-    clockedInAt = new Date();
+    // Clock In: a new shift starts as Online (getting your tools ready).
+    clockedInAt = now;
     clockedOutAt = null;
-    breaks = []; // NEW
+    timeline = [{ status: 'ONLINE', startedAt: now, endedAt: null }];
     workStatus = 'CLOCKED_IN';
   }
   save();
   render();
 });
 
-// ---- 9. When the app opens: load saved data, then draw the screen ----------
+// ---- 10. When the app opens: load saved data, then draw the screen ---------
 load().then(render);

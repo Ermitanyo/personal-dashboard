@@ -21,7 +21,7 @@
 
 ## UI
 - Use tokens in `app/src/styles.css`. Each status colour has one meaning: personal (teal), work (indigo), focus (amber), reset (green), break (blue), lunch (orange), paused (grey).
-- Desktop app (`desktop/`): offline (grey, wrap-up status; Clock Out only from Offline), off shift (dim grey, not clocked in), online (violet), available (indigo), break (blue), lunch (orange); focus/reset to follow the same meanings as above. Status is a shift timeline of pieces; only `switchTo()` adds pieces (called by `setStatus()` for menu picks and by the session timer). Session times come from `startedAt + plannedMs`, never a decrementing counter.
+- Desktop app (`desktop/`): offline (grey, wrap-up status; Clock Out only from Offline), off shift (dim grey, not clocked in), online (violet), available (indigo), break (blue), lunch (orange); focus/reset to follow the same meanings as above. Status is a shift timeline of pieces; only `switchTo()` adds pieces (called by `setStatus()` for menu picks and by the session timer). Session times come from `startedAt + plannedMs`, never a decrementing counter. Wallet balances are derived from `history` + the current timeline, never stored. Red (`--warn`) means warning only.
 - Personal vs work must always be distinguishable (layer colour + label).
 - Reuse `ui/controls.tsx` for any work/session control; do not create parallel buttons with their own logic.
 - Desktop-first (min width 960px); keep the Dashboard uncluttered — add a card only if it serves organizing, focus, progress, or continuity.

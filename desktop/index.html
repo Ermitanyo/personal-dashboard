@@ -22,6 +22,7 @@
         --reset: #6fcf8e; /* green  = reset session */
         --break: #5aaee8; /* blue   = corporate break */
         --lunch: #e8916a; /* orange = lunch */
+        --warn: #ef6b6b; /* red    = ONLY for warnings (e.g. over your wallet) */
       }
       /* The current status picks the colour (renderer.js sets data-status). */
       body { --status-colour: var(--offline); }
@@ -106,6 +107,8 @@
       #status-menu button:hover { background: #262b36; }
       #status-menu .dot { flex-shrink: 0; }
       .check { margin-left: auto; color: var(--muted); }
+      .menu-note { margin-left: auto; color: var(--muted); font-size: 0.8rem; }
+      .menu-note + .check { margin-left: 8px; }
       #status-menu .divider { height: 1px; background: var(--border); margin: 6px 4px; }
 
       /* ---- Middle of the screen ---- */
@@ -128,6 +131,24 @@
         line-height: 1;
       }
       #timer-text[hidden] { display: none; }
+      #timer-text.over, #detail-text.over { color: var(--warn); }
+
+      /* ---- Break wallet (Step 6) ---- */
+      #wallet { display: flex; gap: 12px; justify-content: center; padding: 0 16px 28px; }
+      .wallet-card {
+        min-width: 220px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--wallet-colour);
+        border-radius: 10px;
+        padding: 10px 14px;
+      }
+      .wallet-card h2 { margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+      .wallet-card .left { font-size: 1.4rem; font-weight: 600; color: var(--wallet-colour); font-variant-numeric: tabular-nums; }
+      .wallet-card .left.over { color: var(--warn); }
+      .wallet-card .note { font-size: 0.8rem; color: var(--muted); }
+      #wallet-break { --wallet-colour: var(--break); }
+      #wallet-lunch { --wallet-colour: var(--lunch); }
     </style>
   </head>
   <body>
@@ -150,6 +171,20 @@
       <p id="timer-text" hidden></p>
       <p id="detail-text"></p>
     </main>
+
+    <!-- Break wallet (Step 6): filled in by renderer.js -->
+    <section id="wallet" aria-label="Break wallet">
+      <div class="wallet-card" id="wallet-break">
+        <h2>Break wallet</h2>
+        <div class="left"></div>
+        <div class="note"></div>
+      </div>
+      <div class="wallet-card" id="wallet-lunch">
+        <h2>Lunch wallet</h2>
+        <div class="left"></div>
+        <div class="note"></div>
+      </div>
+    </section>
 
     <!-- Load the code last, so the elements above already exist when it runs. -->
     <script src="renderer.js"></script>

@@ -7,7 +7,7 @@ Life is always on; Clock In adds a work layer (work status, breaks, lunch, focus
 
 | Folder | What it is | Status |
 |---|---|---|
-| `desktop/` | The **desktop app** (Electron), built step by step | Step 5 done: Clock In / Out; statuses Online, Available (starts Focus 50 / Reset 10 loop), Break, Lunch, Offline (wrap up, then Clock Out); saved |
+| `desktop/` | The **desktop app** (Electron), built step by step | Step 5 done: Clock In / Out; statuses Online, Available (starts Focus 50 / Reset 10 loop), Break, Lunch, Offline (wrap up, then Clock Out); Step 6: break & lunch wallets with carry-over; saved |
 | `app/` | The **web version**, a learning/reference version | Phase 1 built: dashboard, Clock In/Out, breaks, Focus/Reset, to-dos, goals, schedule, notes |
 | `docs/` | Requirements, architecture, status rules, walkthrough | `docs/WEB_APP_WALKTHROUGH.md` is a beginner tour |
 | `project-management/` | Tasks, decisions, QA evidence, risks, next steps | Kept up to date with the real state |

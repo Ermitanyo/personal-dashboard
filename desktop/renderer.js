@@ -7,6 +7,9 @@
 //          loop: Focus 50 min, Reset 10 min, repeat. No editable lengths.
 // Step 5c (DEC-014): Offline is a wrap-up status you pick while clocked in
 //          (closing tabs, tidying the desk). Clock Out only works from Offline.
+// Step 6 (DEC-010, DEC-015): break and lunch WALLETS. Every shift adds 30 min
+//          (2 x 15) to the break wallet and 60 min to the lunch wallet. What you
+//          don't use carries over to later shifts and is never reset.
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -21,6 +24,11 @@ let clockedOutAt = null; // Date, or null
 // Focus and Reset pieces also have plannedMs (their planned length).
 let timeline = [];
 
+// Finished shifts (Step 6). Each one is a FACT about a past shift:
+//   { clockedInAt: Date, clockedOutAt: Date, breakUsedMs, lunchUsedMs }
+// The wallet balance is NOT stored: it is worked out from this list.
+let history = [];
+
 // ---- 2. Fixed session lengths (DEC-013) ------------------------------------
 const FOCUS_MS = 50 * 60 * 1000; // 50 minutes
 const RESET_MS = 10 * 60 * 1000; // 10 minutes  -> one cycle = 1 hour
@@ -28,6 +36,10 @@ const RESET_MS = 10 * 60 * 1000; // 10 minutes  -> one cycle = 1 hour
 // If the app notices a session ended more than this long ago (app was closed
 // or the PC was asleep), it does NOT keep looping on paper. See checkSessionTimers().
 const LATE_LIMIT_MS = 60 * 1000;
+
+// What every shift adds to the wallets (DEC-009).
+const BREAK_PER_SHIFT_MS = 2 * 15 * 60 * 1000; // 2 breaks x 15 min
+const LUNCH_PER_SHIFT_MS = 60 * 60 * 1000; // 1 lunch x 60 min
 
 // ---- 3. The statuses -------------------------------------------------------
 // "inMenu": can you pick it from the menu? Focus and Reset are not picked
@@ -148,6 +160,83 @@ setInterval(() => {
   render();
 }, 1000);
 
+// ---- 7b. The wallets (Step 6) ----------------------------------------------
+// How much of a status (BREAK or LUNCH) a list of pieces used. An open piece
+// counts up to now.
+function usedMs(pieces, status, now = new Date()) {
+  let total = 0;
+  for (const p of pieces) {
+    if (p.status === status) total += (p.endedAt ?? now) - p.startedAt;
+  }
+  return total;
+}
+
+// What you saved from past shifts. We go through the shifts in order:
+//   balance = balance + what the shift added - what it used.
+// Working rule (DEC-015, OQ-D1): going over does not create a debt. The
+// balance never drops below 0; the overtime is still recorded in the shift.
+function savedFromPastShifts() {
+  let breakMs = 0;
+  let lunchMs = 0;
+  for (const shift of history) {
+    breakMs = Math.max(0, breakMs + BREAK_PER_SHIFT_MS - shift.breakUsedMs);
+    lunchMs = Math.max(0, lunchMs + LUNCH_PER_SHIFT_MS - shift.lunchUsedMs);
+  }
+  return { breakMs, lunchMs };
+}
+
+// The wallets right now. While clocked in: saved + this shift's allowance -
+// used this shift (can go below 0 = over). While off shift: what is saved.
+function wallets(now = new Date()) {
+  const saved = savedFromPastShifts();
+  if (workStatus !== 'CLOCKED_IN') {
+    return {
+      BREAK: { saved: saved.breakMs, thisShift: 0, used: 0, left: saved.breakMs },
+      LUNCH: { saved: saved.lunchMs, thisShift: 0, used: 0, left: saved.lunchMs },
+    };
+  }
+  const make = (status, savedMs, perShift) => {
+    const used = usedMs(timeline, status, now);
+    return { saved: savedMs, thisShift: perShift, used, left: savedMs + perShift - used };
+  };
+  return {
+    BREAK: make('BREAK', saved.breakMs, BREAK_PER_SHIFT_MS),
+    LUNCH: make('LUNCH', saved.lunchMs, LUNCH_PER_SHIFT_MS),
+  };
+}
+
+// Minutes for the wallet cards, e.g. "1h 30m".
+// Time LEFT rounds up (14 min 10 s left shows 15m, like the countdown).
+// Time OVER or USED rounds down (5 min 1 s over shows 5m), so it is never
+// made to look worse than it is. formatDuration already rounds down.
+function formatLeft(ms) {
+  return formatDuration(Math.ceil(ms / 60000) * 60000);
+}
+
+function renderWallet() {
+  const w = wallets();
+  const piece = workStatus === 'CLOCKED_IN' ? currentPiece() : null;
+  for (const [status, id] of [['BREAK', 'wallet-break'], ['LUNCH', 'wallet-lunch']]) {
+    const card = document.getElementById(id);
+    const left = card.querySelector('.left');
+    const note = card.querySelector('.note');
+    const x = w[status];
+    if (x.left >= 0) {
+      left.textContent = `${formatLeft(x.left)} left`;
+      left.classList.remove('over');
+    } else {
+      left.textContent = `${formatDuration(-x.left)} over`;
+      left.classList.add('over');
+    }
+    if (workStatus === 'CLOCKED_IN') {
+      const using = piece && piece.status === status ? ' · in use now' : '';
+      note.textContent = `${formatLeft(x.thisShift)} this shift + ${formatLeft(x.saved)} saved · used ${formatDuration(x.used)}${using}`;
+    } else {
+      note.textContent = `Saved for your next shift (+${formatLeft(status === 'BREAK' ? BREAK_PER_SHIFT_MS : LUNCH_PER_SHIFT_MS)} when you clock in)`;
+    }
+  }
+}
+
 // ---- 8. Draw the screen from the state -------------------------------------
 // Rule: clicks change the STATE, then render() redraws everything from it.
 function render() {
@@ -156,7 +245,9 @@ function render() {
     workStatus = 'NOT_CLOCKED_IN';
   }
 
-  timerText.hidden = true; // only shown during Focus / Reset
+  timerText.hidden = true; // only shown during Focus / Reset / Break / Lunch
+  timerText.classList.remove('over');
+  detailText.classList.remove('over');
 
   if (workStatus === 'CLOCKED_IN') {
     const piece = currentPiece();
@@ -167,6 +258,20 @@ function render() {
       timerText.hidden = false;
       const next = piece.status === 'FOCUS' ? 'then Reset 10 min' : 'then Focus 50 min';
       detailText.textContent = `Ends at ${formatTime(plannedEnd(piece))} · ${next}`;
+    } else if (piece.status === 'BREAK' || piece.status === 'LUNCH') {
+      // Count down what is left in the wallet. Below zero = overtime warning.
+      const left = wallets()[piece.status].left;
+      const name = piece.status === 'BREAK' ? 'break' : 'lunch';
+      timerText.hidden = false;
+      if (left >= 0) {
+        timerText.textContent = formatCountdown(left);
+        detailText.textContent = `Left in your ${name} wallet · runs out at ${formatTime(new Date(Date.now() + left))} · since ${formatTime(piece.startedAt)}`;
+      } else {
+        timerText.textContent = `+${formatCountdown(-left)}`;
+        timerText.classList.add('over');
+        detailText.textContent = `Overtime: you are over your ${name} wallet. Pick Online or Available when you're back.`;
+        detailText.classList.add('over');
+      }
     } else {
       detailText.textContent = `${info.hint} · since ${formatTime(piece.startedAt)} · clocked in at ${formatTime(clockedInAt)}`;
     }
@@ -192,6 +297,7 @@ function render() {
   }
 
   renderStatusPicker();
+  renderWallet();
 }
 
 // Draw the pill and its menu.
@@ -203,6 +309,10 @@ function renderStatusPicker() {
   statusPill.title = clockedIn ? 'Change your status' : 'Clock In to go Online';
   let pillLabel = clockedIn ? statusInfo(current).label : 'Off shift';
   if (piece && isSession(current)) pillLabel += ` · ${formatCountdown(plannedEnd(piece) - new Date())}`;
+  if (piece && (current === 'BREAK' || current === 'LUNCH')) {
+    const left = wallets()[current].left;
+    pillLabel += left >= 0 ? ` · ${formatCountdown(left)}` : ` · +${formatCountdown(-left)} over`;
+  }
   statusPillText.textContent = pillLabel;
   if (!clockedIn) closeMenu();
 
@@ -231,6 +341,14 @@ function renderStatusPicker() {
     const text = document.createElement('span');
     text.textContent = s.label;
     btn.append(dot, text);
+    // Break / Lunch show what is left in their wallet (Step 6).
+    if (s.value === 'BREAK' || s.value === 'LUNCH') {
+      const left = wallets()[s.value].left;
+      const note = document.createElement('span');
+      note.className = 'menu-note';
+      note.textContent = left >= 0 ? `${formatLeft(left)} left` : 'over';
+      btn.append(note);
+    }
     if (s.value === checked) {
       const check = document.createElement('span');
       check.className = 'check';
@@ -284,11 +402,17 @@ function pieceFromText(p) {
 
 function save() {
   window.lifeos.saveState({
-    version: 2,
+    version: 3,
     workStatus,
     clockedInAt: toText(clockedInAt),
     clockedOutAt: toText(clockedOutAt),
     timeline: timeline.map(pieceToText),
+    history: history.map((h) => ({
+      clockedInAt: toText(h.clockedInAt),
+      clockedOutAt: toText(h.clockedOutAt),
+      breakUsedMs: h.breakUsedMs,
+      lunchUsedMs: h.lunchUsedMs,
+    })),
   });
 }
 
@@ -299,6 +423,16 @@ async function load() {
   clockedInAt = toDate(saved.clockedInAt);
   clockedOutAt = toDate(saved.clockedOutAt);
   timeline = saved.timeline ? saved.timeline.map(pieceFromText) : upgradeOldFile(saved);
+  // Version 3 (Step 6) adds the shift history. Older files have none: shifts
+  // finished before Step 6 are not counted in the wallet (DEC-015), because
+  // their breaks were not all tracked. A shift still running is counted
+  // normally when you clock out.
+  history = (saved.history ?? []).map((h) => ({
+    clockedInAt: toDate(h.clockedInAt),
+    clockedOutAt: toDate(h.clockedOutAt),
+    breakUsedMs: h.breakUsedMs,
+    lunchUsedMs: h.lunchUsedMs,
+  }));
   // Older files may contain "settings" (editable lengths from the first Step 5).
   // They are ignored now: lengths are fixed at 50 / 10.
 }
@@ -348,6 +482,13 @@ clockButton.addEventListener('click', () => {
     if (open) open.endedAt = now;
     clockedOutAt = now;
     workStatus = 'CLOCKED_OUT';
+    // Step 6: remember this shift, so its unused minutes go into the wallet.
+    history.push({
+      clockedInAt,
+      clockedOutAt,
+      breakUsedMs: usedMs(timeline, 'BREAK'),
+      lunchUsedMs: usedMs(timeline, 'LUNCH'),
+    });
   } else {
     // Clock In: a new shift starts as Online (getting your tools ready).
     clockedInAt = now;

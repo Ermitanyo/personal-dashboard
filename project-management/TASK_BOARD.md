@@ -34,7 +34,7 @@
 | D-05r | SW | Step 5 redone (DEC-013): Available starts fixed 50/10 Focus–Reset loop; lengths not editable; menu Online/Available/Break/Lunch | High | D-05 | VERIFIED | QA-14 |
 | D-05c | SW | Offline as a wrap-up status; Clock Out only from Offline (DEC-014) | High | D-05r | VERIFIED | QA-15 |
 | D-05b | SW | Pause / resume a session | Medium | D-05r | BACKLOG | |
-| D-04 | SW | Break & lunch wallets (DEC-009/010) — now Step 6 | High | D-05 | BACKLOG | |
+| D-04 | SW | Break & lunch wallets (DEC-009/010/015) — Step 6 | High | D-05c | VERIFIED | QA-16 |
 | **Phase 2 — Productivity foundation** |||||||
 | T-201 | Owner/SW | Decide organization model (areas/projects/categories/tags) | High | REC-003 | NEEDS APPROVAL | Decision logged |
 | T-202 | SW | Routines + occurrence generation + history | High | T-201 | BACKLOG | Unit tests for recurrence; occurrences preserved after rule changes |

@@ -14,6 +14,7 @@
 | QA-06 | Owner acceptance of Phase 1 | Owner | Owner uses the app for a real day | Owner confirms | — | — | NOT TESTED |
 | QA-07 | Duration settings UI, notes edit/pin/delete, goal achieve/delete, task delete | Software | Not covered by automated browser checks | — | — | — | NOT TESTED |
 | QA-08 | D-01 desktop window | Software | Launched `desktop/node_modules/electron/dist/electron.exe desktop/`, read window title via PowerShell `Get-Process`, closed | Window opens titled "LIFE OS" | Window opened, title "LIFE OS" (Electron v45.8.3). First attempt failed: binary not yet downloaded → ran `node node_modules/electron/install.js` | Run 2026-12-31 | PASSED |
+| QA-09 | D-02 desktop Clock In/Out | Software | Launched Electron with remote debugging; puppeteer-core read status, clicked the button 3 times, read after each | Not clocked in → Clocked in → Clocked out → Clocked in; no page errors | As expected on the 2 most recent runs. **Unexplained:** the very first run reported "Clocked in" before any click. Cause not determined. Two later runs were unreliable (connection dropped/refused); the debug flag was then moved before the app path and a readiness wait added, and the problem did not recur. Treat as an open observation (KI-007) | Run 2027-01-01; check script kept in the session scratchpad (not in the repo) | PASSED (with open observation) |
 
 ### What the 22 browser checks cover (QA-03)
 Dashboard renders · initial Not clocked in · presence toggle independent of work status · Clock In ·

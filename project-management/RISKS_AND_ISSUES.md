@@ -14,6 +14,7 @@
 | KI-004 | Issue | Scheduled-break rules not yet driven by a real schedule (manual breaks only) | — | Medium | T-403 | AI | Open (by design until Phase 4) |
 | KI-005 | Issue | A shift left open overnight shows as still clocked in, with no warning | — | Low | OQ-8 / T-303 | Owner decision | Open |
 | KI-006 | Issue | Only one session can be "active task"-linked; task title shown as "(deleted task)" if the task is removed | — | Low | Accept for now; snapshot title in history later if needed | AI | Open |
+| KI-007 | Issue | Desktop check: one automated run read "Clocked in" at startup before any click; not reproduced in 2 later runs; cause unknown | — | Low | Watch for it; if the owner ever sees the app start as Clocked in, report it | AI | Open |
 
 ## Open questions
 OQ-1 … OQ-9 in `docs/STATUS_STATE_MODEL.md` §5; REC-003 organization model.

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- index.html — the screen you see inside the window. Plain HTML for now. -->
+<!-- index.html — the screen you see inside the window. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
@@ -14,16 +14,52 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
+        gap: 14px;
         background: #0e1014;
         color: #e7e9ee;
         font-family: 'Segoe UI', system-ui, sans-serif;
+        --status-colour: #4fb8a6; /* teal = personal life (not working) */
       }
+      /* While clocked in, the status colour becomes indigo = work. */
+      body[data-status='CLOCKED_IN'] { --status-colour: #7f8cff; }
+
       h1 { letter-spacing: 0.1em; margin: 0; }
-      p { color: #8d94a3; }
+      .tagline { color: #8d94a3; margin: 0 0 18px; }
+
+      .status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--status-colour);
+        font-weight: 600;
+      }
+      .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--status-colour); }
+      #detail-text { color: #8d94a3; margin: 0; }
+
+      button {
+        font: inherit;
+        font-weight: 600;
+        color: inherit;
+        background: #1d212a;
+        border: 1px solid var(--status-colour);
+        border-radius: 8px;
+        padding: 10px 26px;
+        cursor: pointer;
+      }
+      button:hover { background: #262b36; }
     </style>
   </head>
   <body>
     <h1>LIFE OS</h1>
-    <p>One life. Two modes.</p>
+    <p class="tagline">One life. Two modes.</p>
+
+    <div class="status"><span class="dot"></span><span id="status-text"></span></div>
+    <p id="detail-text"></p>
+    <button id="clock-button" type="button"></button>
+
+    <!-- Load the code last, so the elements above already exist when it runs. -->
+    <script src="renderer.js"></script>
   </body>
 </html>

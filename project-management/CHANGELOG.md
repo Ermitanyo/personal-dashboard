@@ -10,3 +10,5 @@ Record significant project events, completed work, created artifacts, changes in
 | 2026-12-31 | SW | Built Phase 1 app in `app/`: pure core (engine, status, selectors, time), store + persistence + clock, shell, Dashboard, Goals & To-Do, Session Center, full Focus, mini player, Schedule, Notes, Settings. | DEC-003, T-101–T-111 | `app/src/` |
 | 2026-12-31 | QA | Typecheck/lint clean; 28/28 unit tests; build OK; browser smoke 22/22 (after fixing favicon 404 and 4 visual issues). | QA-01…QA-05 | `project-management/QA_AND_EVIDENCE.md` |
 | 2026-12-31 | SW | Owner decisions DEC-006..010 (Electron desktop app built step by step, Clock In required, auto+manual status, break/lunch wallets). Wrote `docs/WEB_APP_WALKTHROUGH.md`. Desktop Step 1: empty Electron window in `desktop/`. | DEC-006–010, D-01, QA-08 | `desktop/` |
+| 2027-01-01 | PM | Git repository initialized and pushed to GitHub (private): github.com/Ermitanyo/personal-dashboard. Added root README and .gitignore. | REC-001 | commit 9826d64 |
+| 2027-01-01 | SW | Desktop Step 2: Clock In / Clock Out (`desktop/renderer.js`), three work states, not saved between restarts. | D-02, QA-09, KI-007 | `desktop/` |

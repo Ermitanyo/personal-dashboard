@@ -57,3 +57,15 @@ For substantial work, summarize: objective, work performed, affected files/artif
 - Commit on that branch in small, meaningful commits.
 - **Do not push until the owner says "upload".** Then push only that branch (`git push -u origin <branch>`), never `main`.
 - The owner opens the pull request and merges it on GitHub. After the merge: switch to `main`, `git pull`, and start the next branch from there.
+- Push the branch at least at the end of each shift (backup + CI). Unfinished work goes in a **Draft** pull request; merge only when the owner is satisfied.
+- `main` is guarded locally by `.githooks/pre-push` (run `git config core.hooksPath .githooks` once per clone). GitHub branch protection isn't available for free private repos.
+
+## Engineering habits (owner's training procedure — always follow)
+- **Tests live in the repo.** Desktop: `desktop/tests/*.test.mjs`, run `npm test` in `desktop/`. Every new or changed behaviour gets a test; run the full suite before every commit.
+- **CI must be green** (`.github/workflows/ci.yml`: desktop tests on Windows, web checks on Ubuntu) before a pull request is merged.
+- **Pull requests use the template** (`.github/pull_request_template.md`): what, why, how tested, screenshots, checklist.
+- **Commit messages start with a type**: `feat:`, `fix:`, `test:`, `docs:`, `ci:`, `refactor:`, `chore:`. One topic per commit.
+- **GitHub Issues for tasks**: the owner creates an issue per task/bug; the pull request says `Closes #N`.
+- **Versions and releases**: `desktop/package.json` version follows the step (0.7.0 = Step 7); after a merge, tag it (`v0.7.0`) and note it in `CHANGELOG.md`.
+- **Dev data ≠ real data**: try things with `npm run dev` (separate `life-os-desktop-dev` folder); `npm start` is the real record. The app keeps a daily backup of the save file (14 days). Tests always use temporary folders.
+- **Self-review**: read your own diff on GitHub, line by line, before merging.

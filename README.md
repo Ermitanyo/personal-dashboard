@@ -18,7 +18,9 @@ Life is always on; Clock In adds a work layer (work status, breaks, lunch, focus
 # Desktop app
 cd desktop
 npm install
-npm start
+npm start      # your REAL data
+npm run dev    # separate DEV data, for trying things out
+npm test       # all desktop tests (temporary data, never your real file)
 
 # Web version
 cd app
@@ -27,6 +29,14 @@ npm run dev
 ```
 
 Requires Node.js 20+.
+
+## How work gets in (training procedure)
+
+1. Branch from an up-to-date `main`: `feature/<name>`.
+2. Commit with a type prefix (`feat:`, `fix:`, `test:` …); run `npm test` first.
+3. Push the branch (end of shift at the latest) and open a pull request (Draft until ready), using the template.
+4. CI must be green; review your own diff; merge on GitHub.
+5. One-time per clone: `git config core.hooksPath .githooks` (blocks pushes to `main`).
 
 ## Where to start reading
 1. `PROJECT_PROFILE.md`: what the project is and its scope

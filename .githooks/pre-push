@@ -1,0 +1,11 @@
+#!/bin/sh
+# Local guard (GitHub can't protect main on a free private repo):
+# refuse any push to main from this computer. Push a feature branch and
+# open a pull request instead.
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Blocked: pushing to main is not allowed. Push your feature branch and open a pull request." >&2
+    exit 1
+  fi
+done
+exit 0

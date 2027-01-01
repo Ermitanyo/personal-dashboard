@@ -1,13 +1,16 @@
 {
   "name": "life-os-desktop",
-  "version": "0.1.0",
+  "version": "0.7.0",
   "private": true,
   "description": "LIFE OS desktop app (Electron), built step by step",
   "main": "main.js",
   "scripts": {
-    "start": "electron ."
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "test": "node tests/run.mjs"
   },
   "devDependencies": {
-    "electron": "^45.8.3"
+    "electron": "^45.8.3",
+    "puppeteer-core": "^26.3.0"
   }
 }

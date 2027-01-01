@@ -63,13 +63,6 @@
       .small { font-size: 0.8rem; }
       .planned-tag { border: 1px solid var(--border); border-radius: 6px; padding: 1px 6px; }
 
-      /* ---- Schedule screen (Step 7a) ---- */
-      #schedule { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 14px 20px; gap: 12px; }
-      #schedule[hidden] { display: none; }
-      .day-head { display: flex; align-items: center; gap: 8px; }
-      .day-head h1 { font-size: 1.15rem; margin: 0 6px; min-width: 260px; text-align: center; }
-      .day-head #day-shift { margin-left: 12px; }
-      .day-body { flex: 1; display: flex; gap: 16px; min-height: 0; }
       .day-grid-wrap { flex: 1; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; }
       .day-lanes-head {
         position: sticky; top: 0; z-index: 2; background: var(--bg);
@@ -86,13 +79,11 @@
       }
       .block.shift { background: transparent; border: 1px dashed var(--online); color: var(--muted); font-weight: 400; }
       .block.planned { opacity: 0.6; } /* the plan is see-through; what you did is solid */
-      #today[hidden], #wallet[hidden], #undo-button[hidden] { display: none; }
+      #today[hidden], #undo-button[hidden] { display: none; }
       #status-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
       #status-menu button:disabled:hover { background: transparent; }
       .now-line { position: absolute; left: 56px; right: 0; border-top: 2px solid var(--text); z-index: 1; }
       .now-line::before { content: 'now'; position: absolute; left: -40px; top: -9px; font-size: 0.7rem; color: var(--text); }
-      .day-side { width: 300px; overflow-y: auto; }
-      .day-side h2 { font-size: 0.95rem; margin: 0 0 8px; }
       #day-compare { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
       #day-compare li { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--item-colour); border-radius: 8px; padding: 8px 10px; font-size: 0.85rem; }
       #day-compare .what { font-weight: 600; }
@@ -155,7 +146,7 @@
       #status-menu .divider { height: 1px; background: var(--border); margin: 6px 4px; }
 
       /* ---- Middle of the screen ---- */
-      main {
+      .today-main {
         flex: 1;
         display: flex;
         flex-direction: column;
@@ -176,22 +167,71 @@
       #timer-text[hidden] { display: none; }
       #timer-text.over, #detail-text.over { color: var(--warn); }
 
-      /* ---- Break wallet (Step 6) ---- */
-      #wallet { display: flex; gap: 12px; justify-content: center; padding: 0 16px 28px; }
-      .wallet-card {
-        min-width: 220px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-left: 4px solid var(--wallet-colour);
-        border-radius: 10px;
-        padding: 10px 14px;
+
+      /* ---- Today screen layout (Step 7b) ---- */
+      .today-layout { flex: 1; display: flex; min-height: 0; }
+      .today-plan {
+        width: 380px; display: flex; flex-direction: column; gap: 8px; min-height: 0;
+        padding: 14px 18px; border-left: 1px solid var(--border);
       }
-      .wallet-card h2 { margin: 0 0 4px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
-      .wallet-card .left { font-size: 1.4rem; font-weight: 600; color: var(--wallet-colour); font-variant-numeric: tabular-nums; }
-      .wallet-card .left.over { color: var(--warn); }
-      .wallet-card .note { font-size: 0.8rem; color: var(--muted); }
-      #wallet-break { --wallet-colour: var(--break); }
-      #wallet-lunch { --wallet-colour: var(--lunch); }
+      .today-plan h2 { font-size: 0.95rem; margin: 0; }
+      .today-plan p { margin: 0; }
+      .today-plan .day-grid-wrap { flex: 1; min-height: 160px; }
+      #day-compare li { padding: 6px 10px; }
+      #wallet-line { margin: 6px 0 0; font-size: 0.9rem; }
+      .stats { display: grid; grid-template-columns: repeat(2, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+      .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+      .stat .big { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+      .stat .small { color: var(--muted); }
+      #stat-focus-today .big, #stat-focus-week .big, #stat-focus-streak .big { color: var(--focus); }
+      #stat-shift-streak .big { color: var(--work); }
+      #status-menu .menu-head { font-size: 0.78rem; color: var(--muted); padding: 4px 10px 6px; }
+
+      /* ---- Schedule screen: week view (Step 7b) ---- */
+      #schedule { flex: 1; display: flex; flex-direction: column; min-height: 0; padding: 14px 20px; gap: 10px; }
+      #schedule[hidden], #week-nav[hidden] { display: none; }
+      .week-head { display: flex; align-items: center; gap: 12px; }
+      .week-head h1 { font-size: 1.05rem; margin: 0; }
+      .modes { display: flex; gap: 4px; }
+      .modes button { background: transparent; border-color: var(--border); color: var(--muted); }
+      .modes button.active { background: var(--surface); color: var(--text); border-color: var(--muted); }
+      #week-nav { display: flex; gap: 6px; }
+      .week-body { flex: 1; display: flex; gap: 16px; min-height: 0; }
+      .week-table { flex: 1; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+      .wrow { display: grid; grid-template-columns: 110px 1fr 90px; gap: 10px; align-items: center; }
+      .wrow.ruler { font-size: 0.72rem; color: var(--muted); height: 18px; }
+      .wrow.day {
+        text-align: left; font-weight: 400; padding: 8px 10px; background: var(--surface);
+        border: 1px solid var(--border); border-radius: 10px;
+      }
+      .wrow.day.today { border-color: var(--work); }
+      .wrow.day.selected { outline: 2px solid var(--text); }
+      .wlabel { display: flex; flex-direction: column; gap: 2px; }
+      .wlabel .tag { font-size: 0.7rem; color: var(--muted); border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; width: fit-content; }
+      .wtrack { position: relative; height: 100%; min-height: 34px; }
+      .ruler .wtrack { min-height: 18px; }
+      .tick { position: absolute; transform: translateX(-50%); }
+      .wplan { position: absolute; left: 0; right: 0; top: 0; height: 22px; }
+      .wactual { position: absolute; left: 0; right: 0; top: 26px; height: 8px; }
+      .wbar { position: absolute; top: 0; bottom: 0; border-radius: 4px; overflow: hidden; white-space: nowrap; font-size: 0.72rem; }
+      .wbar.shift { border: 1px dashed var(--online); color: var(--muted); padding-left: 6px; line-height: 20px; box-sizing: border-box; }
+      .wbar.item { top: 3px; bottom: 3px; }
+      .wbar.act { border-radius: 2px; }
+      .dayoff { color: var(--muted); font-size: 0.8rem; line-height: 22px; }
+      .wnow { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+      .wright { text-align: right; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+      .week-editor { width: 280px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px; overflow-y: auto; }
+      .week-editor h2 { font-size: 1rem; margin: 0 0 8px; }
+      .field { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0; font-size: 0.9rem; }
+      .check-field { justify-content: flex-start; }
+      .field input[type='time'] {
+        font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+        border-radius: 6px; padding: 4px 6px; color-scheme: dark;
+      }
+      .ed-buttons { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+      .warn { color: var(--warn); }
+      .ok { color: var(--text); }
+      .legend { margin: 0; }
     </style>
   </head>
   <body>
@@ -216,52 +256,61 @@
       </div>
     </header>
 
-    <main id="today">
-      <p id="status-text"></p>
-      <p id="timer-text" hidden></p>
-      <p id="detail-text"></p>
-      <button type="button" id="undo-button" hidden></button>
-    </main>
-
-    <!-- Break wallet (Step 6): filled in by renderer.js -->
-    <section id="wallet" aria-label="Break wallet" class="today-only">
-      <div class="wallet-card" id="wallet-break">
-        <h2>Break wallet</h2>
-        <div class="left"></div>
-        <div class="note"></div>
-      </div>
-      <div class="wallet-card" id="wallet-lunch">
-        <h2>Lunch wallet</h2>
-        <div class="left"></div>
-        <div class="note"></div>
-      </div>
-    </section>
-
-    <!-- Schedule screen (Step 7a): filled in by schedule.js -->
-    <section id="schedule" hidden>
-      <div class="day-head">
-        <button type="button" id="day-prev" title="Previous day">‹</button>
-        <h1 id="day-title"></h1>
-        <button type="button" id="day-next" title="Next day">›</button>
-        <button type="button" id="day-today">Today</button>
-        <span id="day-shift" class="muted"></span>
-      </div>
-      <div class="day-body">
+    <!-- Today screen: your status (left) and today's schedule (right) -->
+    <div id="today" class="today-layout">
+      <main class="today-main">
+        <p id="status-text"></p>
+        <p id="timer-text" hidden></p>
+        <p id="detail-text"></p>
+        <button type="button" id="undo-button" hidden></button>
+        <p id="wallet-line" class="muted"></p>
+        <!-- Focus tracker and streaks (Step 7b) -->
+        <section class="stats" aria-label="Focus and shift streaks">
+          <div class="stat" id="stat-focus-today"><div class="big"></div><div class="small"></div></div>
+          <div class="stat" id="stat-focus-week"><div class="big"></div><div class="small"></div></div>
+          <div class="stat" id="stat-focus-streak"><div class="big"></div><div class="small"></div></div>
+          <div class="stat" id="stat-shift-streak"><div class="big"></div><div class="small"></div></div>
+        </section>
+      </main>
+      <aside class="today-plan" aria-label="Today's schedule">
+        <h2>Today's schedule</h2>
+        <p id="plan-shift" class="muted small"></p>
+        <ul id="day-compare"></ul>
         <div class="day-grid-wrap" id="day-grid-wrap">
           <div class="day-lanes-head"><span></span><span>Planned</span><span>Actual</span></div>
           <div class="day-grid" id="day-grid"></div>
         </div>
-        <aside class="day-side">
-          <h2>Planned vs actual</h2>
-          <ul id="day-compare"></ul>
-          <p class="muted small">Your routine: <span id="routine-text"></span></p>
-          <p class="muted small"><span class="planned-tag">Planned · Step 7b</span> editing your routine and single days.</p>
-        </aside>
+      </aside>
+    </div>
+
+    <!-- Schedule screen (Step 7b): week view + editor, filled in by week.js -->
+    <section id="schedule" hidden>
+      <div class="week-head">
+        <nav class="modes">
+          <button type="button" id="mode-week" class="active">This week</button>
+          <button type="button" id="mode-routine">My routine</button>
+        </nav>
+        <span id="week-nav">
+          <button type="button" id="week-prev" title="Previous week">‹</button>
+          <button type="button" id="week-next" title="Next week">›</button>
+          <button type="button" id="week-today">This week</button>
+        </span>
+        <h1 id="week-title"></h1>
       </div>
+      <div class="week-body">
+        <div class="week-table" id="week-table"></div>
+        <aside class="week-editor" id="week-editor"></aside>
+      </div>
+      <p class="muted small legend">
+        Top bar = plan (shift, <span style="color: var(--break)">breaks</span>, <span style="color: var(--lunch)">lunch</span>) ·
+        thin bar = what you did (<span style="color: var(--focus)">Focus</span>, <span style="color: var(--reset)">Reset</span>, breaks, lunch; Online/Offline not shown) ·
+        right = Focus time · whole sessions
+      </p>
     </section>
 
     <!-- Load the code last, so the elements above already exist when it runs. -->
     <script src="schedule.js"></script>
+    <script src="week.js"></script>
     <script src="renderer.js"></script>
   </body>
 </html>

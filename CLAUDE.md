@@ -51,3 +51,9 @@ For substantial work, summarize: objective, work performed, affected files/artif
 - Code lives in `app/` (TypeScript + React + Vite). How to run: `app/README.md`.
 - Project rules: `.claude/rules/life-os-engineering.md`. Status rules: `docs/STATUS_STATE_MODEL.md`.
 - Quality gate (in `app/`): `npm run typecheck && npm run lint && npm test && npm run build`; UI changes also `npm run e2e`.
+
+## Git workflow (owner's training procedure — always follow)
+- Never commit to `main` directly. Every step/feature gets its own branch from an up-to-date `main`, named `feature/<short-name>` (or `fix/<short-name>`).
+- Commit on that branch in small, meaningful commits.
+- **Do not push until the owner says "upload".** Then push only that branch (`git push -u origin <branch>`), never `main`.
+- The owner opens the pull request and merges it on GitHub. After the merge: switch to `main`, `git pull`, and start the next branch from there.

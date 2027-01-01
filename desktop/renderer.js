@@ -16,6 +16,9 @@
 //          15-second undo window). 2 breaks + 1 lunch per shift, unlocked after
 //          2 Focus sessions. No automatic return: extra time is "over break".
 //          The wallet now counts breaks and lunches instead of minutes.
+// Step 7b (DEC-018): week view + editing (week.js), today's schedule and
+//          focus / shift streaks on the Today screen (schedule.js). The wallet
+//          moved into the status area (under the status and in the menu).
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -263,19 +266,16 @@ function undoRest() {
 }
 undoButton.addEventListener('click', undoRest);
 
-function renderWallet() {
+// The wallet is shown with your status (DEC-018): a line under the status
+// on the Today screen, and at the top of the status menu.
+function walletText() {
   const w = wallets();
-  const onShift = workStatus === 'CLOCKED_IN';
-  for (const [status, id] of [['BREAK', 'wallet-break'], ['LUNCH', 'wallet-lunch']]) {
-    const card = document.getElementById(id);
-    const x = w[status];
-    const one = status === 'BREAK' ? 'break' : 'lunch';
-    const many = status === 'BREAK' ? 'breaks' : 'lunches';
-    card.querySelector('.left').textContent = `${x.left} ${x.left === 1 ? one : many} left`;
-    card.querySelector('.note').textContent = onShift
-      ? `${status === 'BREAK' ? '15' : '60'} min each · ${x.thisShift} this shift + ${x.saved} saved · taken ${x.taken}`
-      : `Saved for later · +${status === 'BREAK' ? BREAKS_PER_SHIFT : LUNCHES_PER_SHIFT} when you clock in`;
-  }
+  const part = (x, one, many) => `${x.left} ${x.left === 1 ? one : many}`;
+  const saved = w.BREAK.saved + w.LUNCH.saved > 0 ? ` (incl. ${w.BREAK.saved} + ${w.LUNCH.saved} saved)` : '';
+  return `${part(w.BREAK, 'break', 'breaks')} · ${part(w.LUNCH, 'lunch', 'lunches')} left${saved}`;
+}
+function renderWallet() {
+  document.getElementById('wallet-line').textContent = `Wallet: ${walletText()}`;
 }
 
 // ---- 8. Draw the screen from the state -------------------------------------
@@ -347,7 +347,21 @@ function render() {
 
   renderStatusPicker();
   renderWallet();
-  if (currentScreen === 'SCHEDULE') renderSchedule(); // schedule.js
+  if (currentScreen === 'TODAY') {
+    renderTodayPlan(); // schedule.js
+    renderStats(); // schedule.js
+  } else {
+    renderWeekIfStale(); // week.js
+  }
+}
+
+// The week view is redrawn at most every 30 s by the timer (and right away
+// after anything you do), so a click on a day is never lost in a redraw.
+let weekDrawnAt = 0;
+function renderWeekIfStale() {
+  if (Date.now() - weekDrawnAt < 30000) return;
+  weekDrawnAt = Date.now();
+  renderWeek();
 }
 
 // Draw the pill and its menu.
@@ -375,6 +389,12 @@ function renderStatusPicker() {
   const checked = isSession(current) ? 'AVAILABLE' : current;
 
   statusMenu.innerHTML = '';
+  if (clockedIn) {
+    const head = document.createElement('li');
+    head.className = 'menu-head';
+    head.textContent = `Wallet: ${walletText()}`;
+    statusMenu.append(head);
+  }
   for (const s of STATUSES.filter((x) => x.inMenu)) {
     if (s.gapBefore) {
       const divider = document.createElement('li');
@@ -454,7 +474,7 @@ function pieceFromText(p) {
 
 function save() {
   window.lifeos.saveState({
-    version: 4,
+    version: 5,
     workStatus,
     clockedInAt: toText(clockedInAt),
     clockedOutAt: toText(clockedOutAt),
@@ -466,7 +486,8 @@ function save() {
       lunchUsedMs: h.lunchUsedMs,
       timeline: h.timeline ? h.timeline.map(pieceToText) : undefined,
     })),
-    routine, // your planned week (schedule.js)
+    routines, // your routine versions (schedule.js)
+    overrides, // single-date changes (schedule.js)
   });
 }
 
@@ -488,8 +509,9 @@ async function load() {
     lunchUsedMs: h.lunchUsedMs,
     timeline: h.timeline ? h.timeline.map(pieceFromText) : null,
   }));
-  // Version 4 (Step 7a) adds your routine. Older files get the default one.
-  if (saved.routine) routine = saved.routine;
+  // Version 4 (Step 7a) added a routine; version 5 (Step 7b) has routine
+  // versions + single-date changes. loadPlans (schedule.js) handles both.
+  loadPlans(saved);
   // Older files may contain "settings" (editable lengths from the first Step 5).
   // They are ignored now: lengths are fixed at 50 / 10.
 }

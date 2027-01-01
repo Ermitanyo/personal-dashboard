@@ -36,7 +36,7 @@
 | D-05b | SW | Pause / resume a session | Medium | D-05r | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010/015) — Step 6 | High | D-05c | VERIFIED | QA-16 |
 | D-07a | SW | Schedule: routine (Mon–Fri 06–15), Today/Schedule switch, Day view planned vs actual (DEC-016) | High | D-04 | VERIFIED | QA-17 |
-| D-07b | SW | Week view + editing the routine and single days | High | D-07a | BACKLOG | |
+| D-07b | SW | Week view + "My routine", edit a date or every weekday (routine versions), Today screen with today's schedule, wallet in status, focus tracker + streaks (DEC-018) | High | D-08 | VERIFIED | QA-19 |
 | D-08 | SW | Break rules: 2 Focus to unlock; Break 15 / Lunch 60 whole, 15 s undo; over break / over lunch; wallet counts breaks (DEC-017) | High | D-07a | VERIFIED | QA-18 |
 | D-08b | SW | Reminders: about to go on break/lunch; about to go over | High | D-08 | BACKLOG | |
 | D-09 | SW | Month + Year views, events (birthdays, days off, "duty day?") | Medium | D-07b | BACKLOG | |

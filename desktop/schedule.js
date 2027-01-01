@@ -143,6 +143,9 @@ function compareDay(day, now = new Date()) {
       if (t) {
         const when = t.open ? `from ${formatTime(t.start)} · in progress` : `${formatTime(t.start)}–${formatTime(t.end)}`;
         result = p ? `Taken ${when} · ${differenceText(p.start, t.start)}` : `Taken ${when}`;
+        // Over break / over lunch (DEC-017): longer than 15 / 60 minutes.
+        const over = t.end - t.start - (kind === 'BREAK' ? BREAK_MS : LUNCH_MS);
+        if (!t.open && over >= 60000) result += ` · ${formatDuration(over)} over`;
       } else if (p.start > now) {
         result = 'Upcoming';
       } else if (sameDay(day, now) && workStatus === 'CLOCKED_IN') {

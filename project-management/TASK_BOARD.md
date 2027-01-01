@@ -37,10 +37,10 @@
 | D-04 | SW | Break & lunch wallets (DEC-009/010/015) — Step 6 | High | D-05c | VERIFIED | QA-16 |
 | D-07a | SW | Schedule: routine (Mon–Fri 06–15), Today/Schedule switch, Day view planned vs actual (DEC-016) | High | D-04 | VERIFIED | QA-17 |
 | D-07b | SW | Week view + editing the routine and single days | High | D-07a | BACKLOG | |
-| D-08 | SW | Break rules: 2 Focus to unlock; Break 15 / Lunch 60 fixed, no pause; over break / over lunch; wallet counts breaks | High | D-07a | BACKLOG | |
+| D-08 | SW | Break rules: 2 Focus to unlock; Break 15 / Lunch 60 whole, 15 s undo; over break / over lunch; wallet counts breaks (DEC-017) | High | D-07a | VERIFIED | QA-18 |
 | D-08b | SW | Reminders: about to go on break/lunch; about to go over | High | D-08 | BACKLOG | |
 | D-09 | SW | Month + Year views, events (birthdays, days off, "duty day?") | Medium | D-07b | BACKLOG | |
-| D-10 | SW | Music during Focus / Reset (source to decide; no method claims) | Medium | D-08 | BACKLOG | |
+| D-10 | SW | Music during Focus / Reset: built-in generated lo-fi (reuse owner's website Web Audio code), then YouTube/Spotify links + saved playlists after a test spike (no method claims) | Medium | D-08 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||
 | T-201 | Owner/SW | Decide organization model (areas/projects/categories/tags) | High | REC-003 | NEEDS APPROVAL | Decision logged |
 | T-202 | SW | Routines + occurrence generation + history | High | T-201 | BACKLOG | Unit tests for recurrence; occurrences preserved after rule changes |

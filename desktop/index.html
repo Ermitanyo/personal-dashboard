@@ -86,7 +86,9 @@
       }
       .block.shift { background: transparent; border: 1px dashed var(--online); color: var(--muted); font-weight: 400; }
       .block.planned { opacity: 0.6; } /* the plan is see-through; what you did is solid */
-      #today[hidden], #wallet[hidden] { display: none; }
+      #today[hidden], #wallet[hidden], #undo-button[hidden] { display: none; }
+      #status-menu button:disabled { opacity: 0.45; cursor: not-allowed; }
+      #status-menu button:disabled:hover { background: transparent; }
       .now-line { position: absolute; left: 56px; right: 0; border-top: 2px solid var(--text); z-index: 1; }
       .now-line::before { content: 'now'; position: absolute; left: -40px; top: -9px; font-size: 0.7rem; color: var(--text); }
       .day-side { width: 300px; overflow-y: auto; }
@@ -218,6 +220,7 @@
       <p id="status-text"></p>
       <p id="timer-text" hidden></p>
       <p id="detail-text"></p>
+      <button type="button" id="undo-button" hidden></button>
     </main>
 
     <!-- Break wallet (Step 6): filled in by renderer.js -->

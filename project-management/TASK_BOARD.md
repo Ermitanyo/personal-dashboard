@@ -28,13 +28,19 @@
 | D-02 | SW | Step 2: Clock In / Clock Out (Clock In required before sessions, DEC-007) | High | D-01 | VERIFIED | QA-09 |
 | D-02b | SW | Step 2b: save clock-in data so it survives closing the app (preload bridge + JSON file in AppData) | High | D-02 | VERIFIED | QA-10 |
 | D-03 | SW | Step 3: always-visible status selector, manual part (Available / Break / Lunch) | High | D-02 | VERIFIED | QA-11 |
-| D-03b | SW | Automatic status from the schedule (DEC-008 auto part) | High | schedule feature | BACKLOG | |
+| D-03b | SW | ~~Automatic status from the schedule~~: replaced by manual following (DEC-016) | — | — | CANCELLED | DEC-016 |
 | D-04a | SW | Step 4: Offline / Online; shift stored as a timeline; old save files upgraded | High | D-03 | VERIFIED | QA-12 |
 | D-05 | SW | Step 5: Focus and Reset in the status menu, ticking timer, adjustable durations, catch-up after app closed | High | D-04a | VERIFIED (one item owner-check pending, see QA-13) | QA-13 |
 | D-05r | SW | Step 5 redone (DEC-013): Available starts fixed 50/10 Focus–Reset loop; lengths not editable; menu Online/Available/Break/Lunch | High | D-05 | VERIFIED | QA-14 |
 | D-05c | SW | Offline as a wrap-up status; Clock Out only from Offline (DEC-014) | High | D-05r | VERIFIED | QA-15 |
 | D-05b | SW | Pause / resume a session | Medium | D-05r | BACKLOG | |
 | D-04 | SW | Break & lunch wallets (DEC-009/010/015) — Step 6 | High | D-05c | VERIFIED | QA-16 |
+| D-07a | SW | Schedule: routine (Mon–Fri 06–15), Today/Schedule switch, Day view planned vs actual (DEC-016) | High | D-04 | VERIFIED | QA-17 |
+| D-07b | SW | Week view + editing the routine and single days | High | D-07a | BACKLOG | |
+| D-08 | SW | Break rules: 2 Focus to unlock; Break 15 / Lunch 60 fixed, no pause; over break / over lunch; wallet counts breaks | High | D-07a | BACKLOG | |
+| D-08b | SW | Reminders: about to go on break/lunch; about to go over | High | D-08 | BACKLOG | |
+| D-09 | SW | Month + Year views, events (birthdays, days off, "duty day?") | Medium | D-07b | BACKLOG | |
+| D-10 | SW | Music during Focus / Reset (source to decide; no method claims) | Medium | D-08 | BACKLOG | |
 | **Phase 2 — Productivity foundation** |||||||
 | T-201 | Owner/SW | Decide organization model (areas/projects/categories/tags) | High | REC-003 | NEEDS APPROVAL | Decision logged |
 | T-202 | SW | Routines + occurrence generation + history | High | T-201 | BACKLOG | Unit tests for recurrence; occurrences preserved after rule changes |

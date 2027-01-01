@@ -10,6 +10,8 @@
 // Step 6 (DEC-010, DEC-015): break and lunch WALLETS. Every shift adds 30 min
 //          (2 x 15) to the break wallet and 60 min to the lunch wallet. What you
 //          don't use carries over to later shifts and is never reset.
+// Step 7a (DEC-016): a Schedule screen (schedule.js). History now also keeps
+//          each shift's timeline, so the Day view can show what you did.
 
 // ---- 1. The data ("state") -------------------------------------------------
 // Work status (see docs/STATUS_STATE_MODEL.md):
@@ -25,7 +27,8 @@ let clockedOutAt = null; // Date, or null
 let timeline = [];
 
 // Finished shifts (Step 6). Each one is a FACT about a past shift:
-//   { clockedInAt: Date, clockedOutAt: Date, breakUsedMs, lunchUsedMs }
+//   { clockedInAt: Date, clockedOutAt: Date, breakUsedMs, lunchUsedMs,
+//     timeline: [pieces] }   (timeline: from Step 7a on; older entries have none)
 // The wallet balance is NOT stored: it is worked out from this list.
 let history = [];
 
@@ -298,6 +301,7 @@ function render() {
 
   renderStatusPicker();
   renderWallet();
+  if (currentScreen === 'SCHEDULE') renderSchedule(); // schedule.js
 }
 
 // Draw the pill and its menu.
@@ -402,7 +406,7 @@ function pieceFromText(p) {
 
 function save() {
   window.lifeos.saveState({
-    version: 3,
+    version: 4,
     workStatus,
     clockedInAt: toText(clockedInAt),
     clockedOutAt: toText(clockedOutAt),
@@ -412,7 +416,9 @@ function save() {
       clockedOutAt: toText(h.clockedOutAt),
       breakUsedMs: h.breakUsedMs,
       lunchUsedMs: h.lunchUsedMs,
+      timeline: h.timeline ? h.timeline.map(pieceToText) : undefined,
     })),
+    routine, // your planned week (schedule.js)
   });
 }
 
@@ -432,7 +438,10 @@ async function load() {
     clockedOutAt: toDate(h.clockedOutAt),
     breakUsedMs: h.breakUsedMs,
     lunchUsedMs: h.lunchUsedMs,
+    timeline: h.timeline ? h.timeline.map(pieceFromText) : null,
   }));
+  // Version 4 (Step 7a) adds your routine. Older files get the default one.
+  if (saved.routine) routine = saved.routine;
   // Older files may contain "settings" (editable lengths from the first Step 5).
   // They are ignored now: lengths are fixed at 50 / 10.
 }
@@ -488,6 +497,7 @@ clockButton.addEventListener('click', () => {
       clockedOutAt,
       breakUsedMs: usedMs(timeline, 'BREAK'),
       lunchUsedMs: usedMs(timeline, 'LUNCH'),
+      timeline: timeline.map((p) => ({ ...p })), // a copy, for the Day view
     });
   } else {
     // Clock In: a new shift starts as Online (getting your tools ready).
